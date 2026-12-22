@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application Development Lab | BookNook</title>
+<meta name="description" content="Application Development Lab, Sanjivani University. Use BookNook, a small reading tracker, then open its source and build your own version.">
+<style>
+:root {
+  --navy: #14264a;
+  --navy-deep: #0d1a35;
+  --navy-soft: #2b4474;
+  --gold: #d9a728;
+  --gold-pale: #f6e7ba;
+  --paper: #ffffff;
+  --mist: #eef2f8;
+  --ink: #1b2436;
+  --muted: #526078;
+  --serif: "Times New Roman", Times, "Liberation Serif", serif;
+  --code: Consolas, Menlo, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.125rem/1.6 var(--serif); }
+.wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* ---------- App ---------- */
+.app { background: var(--navy); color: #fff; padding: 2.5rem 0 3.5rem; }
+.app h1 { font-size: clamp(2.3rem, 6vw, 4rem); font-weight: 700; letter-spacing: -.015em; }
+.lead { max-width: 62ch; margin-top: .8rem; color: #d5deee; font-size: 1.2rem; }
+.tools { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-top: 2rem; }
+.tools label, .add label { display: grid; gap: .2rem; font-size: 1rem; }
+.tools label { flex: 1 1 240px; max-width: 360px; }
+input, select { width: 100%; min-height: 46px; padding: .4rem .7rem; border: 1px solid #8593ae; border-radius: 3px; background: #fff; color: var(--ink); }
+.btn { min-height: 46px; padding: .4rem 1.1rem; border: 1px solid transparent; border-radius: 3px; font-weight: 700; }
+.gold { background: var(--gold); color: var(--navy-deep); }
+.gold:hover { background: #e9bb43; }
+.line { background: transparent; border-color: #9fb0cd; color: #fff; }
+.line:hover, .line[aria-pressed="true"] { background: #fff; color: var(--navy); }
+
+.add { display: grid; grid-template-columns: 2fr 1.5fr .8fr 1fr auto; gap: .9rem; align-items: end; margin-top: 1.25rem; padding: 1.25rem; background: var(--navy-deep); }
+.add[hidden] { display: none; }
+
+.shelf { margin-top: 2rem; }
+.shelf h2 { font-size: 1.3rem; }
+.shelf h2 span { font-weight: 400; color: #b9c6dd; }
+.row { display: flex; align-items: flex-end; gap: 4px; min-height: 236px; padding: 12px 10px 0; overflow-x: auto; border-bottom: 12px solid var(--gold); }
+.row p { align-self: center; color: #c6d1e5; }
+.spine { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border: 0; border-radius: 3px 3px 0 0; writing-mode: vertical-rl; text-align: left; overflow: hidden; transition: transform .15s; }
+.spine b { font-size: 1.05rem; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spine:hover, .spine[aria-pressed="true"] { transform: translateY(-9px); }
+.spine:focus-visible { outline-offset: -4px; outline-color: #000; box-shadow: inset 0 0 0 7px #fff; }
+.spine.dim { opacity: .18; }
+.c0 { background: #f6e7ba; color: #14264a; }
+.c1 { background: #40619c; color: #fff; }
+.c2 { background: #ffffff; color: #14264a; }
+.c3 { background: #7d2f3a; color: #fff; }
+.c4 { background: #a9bfe3; color: #14264a; }
+.c5 { background: #1f6a5d; color: #fff; }
+
+.detail { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; margin-top: 2rem; padding: 1.25rem; background: var(--navy-deep); min-height: 100px; }
+.detail h3 { font-size: 1.45rem; overflow-wrap: anywhere; }
+.detail p { color: #d5deee; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.status { min-height: 1.6em; margin-top: .8rem; color: var(--gold-pale); }
+
+/* ---------- Lab notes ---------- */
+.notes { padding: 4.5rem 0; }
+.notes h2, .begin h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); color: var(--navy); }
+.notes > .wrap > p { max-width: 65ch; margin-top: .8rem; }
+.part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem 3rem; padding: 2rem 0; border-top: 1px solid #c8d1e0; }
+.part:first-of-type { margin-top: 2.5rem; }
+.part h3 { font-size: 1.5rem; color: var(--navy); margin-bottom: .5rem; }
+.try { margin-top: .9rem; padding-left: .9rem; border-left: 4px solid var(--gold); }
+pre { margin: 0; padding: 1.1rem 1.25rem; background: var(--mist); overflow-x: auto; font: .95rem/1.6 var(--code); }
+code { font-family: var(--code); font-size: .88em; }
+pre code { font-size: 1em; }
+
+.begin { background: var(--mist); padding: 4rem 0; }
+.begin pre { background: #fff; }
+.begin ol { margin: 1.5rem 0 0; padding-left: 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.begin li::marker { font-weight: 700; color: var(--navy); }
+.begin li pre { margin-top: .6rem; }
+footer { background: var(--navy-deep); color: #d5deee; padding: 2rem 0; }
+footer a { color: var(--gold-pale); }
+
+@media (max-width: 820px) {
+  .add { grid-template-columns: 1fr 1fr; }
+  .add .wide { grid-column: 1 / -1; }
+  .part { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .spine { transition: none; } }
+</style>
+</head>
+<body>
+
+<main>
+  <section class="app">
+    <div class="wrap">
+      <h1>Application Development Lab</h1>
+      <p class="lead">This is BookNook, a small reading tracker. Use it first: pick a book, move it to another shelf, add one of your own. Then read how it works and build your version.</p>
+
+      <div class="tools">
+        <label>Find a book by title or author
+          <input id="search" type="search" autocomplete="off">
+        </label>
+        <button class="btn gold" id="toggle" type="button" aria-expanded="false" aria-controls="form">Add a book</button>
+      </div>
+
+      <form class="add" id="form" hidden>
+        <label class="wide">Title <input name="title" required maxlength="80"></label>
+        <label class="wide">Author <input name="author" required maxlength="60"></label>
+        <label>Pages <input name="pages" type="number" min="1" max="5000" required></label>
+        <label>Shelf
+          <select name="shelf">
+            <option value="toread">To read</option>
+            <option value="reading">Reading</option>
+            <option value="finished">Finished</option>
+          </select>
+        </label>
+        <button class="btn gold wide">Save book</button>
+      </form>
+
+      <p class="status" id="status" role="status"></p>
+      <div id="shelves"></div>
+      <div class="detail" id="detail"></div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="wrap">
+      <h2>How BookNook works</h2>
+      <p>The whole application is this one file. It has no framework and nothing to install. Four ideas carry it, and each one has a small change for you to try.</p>
+
+      <article class="part">
+        <div>
+          <h3>HTML gives the page its structure</h3>
+          <p>The form describes what a book needs. The browser checks required fields and number limits before any of our code runs.</p>
+          <p class="try">Try it: add a field for the year of publication.</p>
+        </div>
+        <pre><code>&lt;input name="title" required maxlength="80"&gt;
+&lt;input name="pages" type="number"
+       min="1" max="5000" required&gt;</code></pre>
+      </article>
+
+      <article class="part">
+        <div>
+          <h3>Data comes before display</h3>
+          <p>Every book is an object in one array. The shelves are drawn from that array, so the screen always matches the data.</p>
+          <p class="try">Try it: add a fourth shelf called "Borrowed".</p>
+        </div>
+        <pre><code>{
+  id: 1,
+  title: "Clean Code",
+  author: "Robert C. Martin",
+  pages: 464,
+  shelf: "toread"
+}</code></pre>
+      </article>
+
+      <article class="part">
+        <div>
+          <h3>Events change the data, then redraw</h3>
+          <p>Moving a book does not move anything on screen directly. It updates the object, saves, and draws the shelves again.</p>
+          <p class="try">Try it: sort each shelf by number of pages.</p>
+        </div>
+        <pre><code>function moveBook(id, shelf) {
+  const book = books.find(b =&gt; b.id === id);
+  book.shelf = shelf;
+  save();
+  render();
+}</code></pre>
+      </article>
+
+      <article class="part">
+        <div>
+          <h3>Storage keeps your books after a refresh</h3>
+          <p>The array is saved as text in this browser. It stays on this device only. Sharing it between people would need a server and a database.</p>
+          <p class="try">Try it: open developer tools, go to Application, then Local Storage, and find your books.</p>
+        </div>
+        <pre><code>localStorage.setItem(
+  "booknook",
+  JSON.stringify(books)
+);</code></pre>
+      </article>
+    </div>
+  </section>
+
+  <section class="begin">
+    <div class="wrap">
+      <h2>Build your own version</h2>
+      <ol>
+        <li>Fork the repository on GitHub, then clone your fork. Replace <code>your-username</code> with your own.
+          <pre><code>git clone https://github.com/your-username/Application-development-lab.git
+cd Application-development-lab</code></pre></li>
+        <li>Open <code>index.html</code> in a browser and in your code editor. Make one change, save, and refresh the page.</li>
+        <li>Commit each working change with a message that says what it does, then push it.
+          <pre><code>git add index.html
+git commit -m "Add year of publication to books"
+git push</code></pre></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Department of Artificial Intelligence and Data Science, Sanjivani University, Kopargaon</p>
+    <p><a href="https://github.com/drssnaiml1-cell/Application-development-lab">View the source on GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+const SHELVES = { toread: "To read", reading: "Reading", finished: "Finished" };
+const STARTER = [
+  { id: 1, title: "Clean Code", author: "Robert C. Martin", pages: 464, shelf: "toread" },
+  { id: 2, title: "Design Patterns", author: "Gamma, Helm, Johnson and Vlissides", pages: 395, shelf: "toread" },
+  { id: 3, title: "Code Complete", author: "Steve McConnell", pages: 960, shelf: "toread" },
+  { id: 4, title: "Eloquent JavaScript", author: "Marijn Haverbeke", pages: 472, shelf: "reading" },
+  { id: 5, title: "The Pragmatic Programmer", author: "David Thomas and Andrew Hunt", pages: 352, shelf: "reading" },
+  { id: 6, title: "Don't Make Me Think", author: "Steve Krug", pages: 216, shelf: "finished" },
+  { id: 7, title: "The Design of Everyday Things", author: "Don Norman", pages: 368, shelf: "finished" }
+];
+
+const $ = id => document.getElementById(id);
+let books = load();
+let selected = null;
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("booknook"));
+    if (Array.isArray(saved)) return saved.filter(b => b && b.title && SHELVES[b.shelf]);
+  } catch (e) { /* storage blocked or damaged: use the starter books */ }
+  return STARTER.map(b => ({ ...b }));
+}
+function save() {
+  try { localStorage.setItem("booknook", JSON.stringify(books)); return true; }
+  catch (e) { return false; }
+}
+
+// Create an element. textContent keeps typed text from being run as HTML.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function render() {
+  const query = $("search").value.trim().toLowerCase();
+  $("shelves").replaceChildren(...Object.entries(SHELVES).map(([key, name]) => {
+    const list = books.filter(b => b.shelf === key);
+    const row = el("div", { className: "row" });
+    for (const book of list) {
+      const match = (book.title + " " + book.author).toLowerCase().includes(query);
+      const spine = el("button", { type: "button", className: "spine c" + (book.id % 6) + (match ? "" : " dim"), title: book.title },
+        el("b", { textContent: book.title }));
+      // A longer book gets a thicker spine.
+      spine.style.width = Math.min(86, 34 + book.pages / 22) + "px";
+      spine.style.height = 176 + (book.id * 17) % 40 + "px";
+      spine.dataset.id = book.id;
+      spine.setAttribute("aria-label", book.title + " by " + book.author);
+      spine.setAttribute("aria-pressed", book.id === selected);
+      spine.onclick = () => { selected = book.id; render(); focusSpine(book.id); };
+      row.append(spine);
+    }
+    if (!list.length) row.append(el("p", { textContent: "No books here yet. Move one here or add a new one." }));
+    const count = list.length === 1 ? "1 book" : list.length + " books";
+    return el("section", { className: "shelf" }, el("h2", {}, name + " ", el("span", { textContent: "(" + count + ")" })), row);
+  }));
+  renderDetail();
+}
+
+function renderDetail() {
+  const book = books.find(b => b.id === selected);
+  if (!book) {
+    $("detail").replaceChildren(el("p", { textContent: "Pick a book from a shelf to move or remove it." }));
+    return;
+  }
+  const actions = el("div", { className: "actions" });
+  for (const [key, name] of Object.entries(SHELVES)) {
+    const b = el("button", { type: "button", className: "btn line", textContent: name, onclick: () => moveBook(book.id, key) });
+    b.setAttribute("aria-pressed", book.shelf === key);
+    actions.append(b);
+  }
+  actions.append(el("button", { type: "button", className: "btn line", textContent: "Remove book", onclick: () => removeBook(book.id) }));
+  $("detail").replaceChildren(
+    el("div", {}, el("h3", { textContent: book.title }), el("p", { textContent: book.author + ", " + book.pages + " pages" })),
+    actions);
+}
+
+function focusSpine(id) {
+  document.querySelector('.spine[data-id="' + id + '"]')?.focus({ preventScroll: true });
+}
+function say(text, saved = true) {
+  $("status").textContent = text + (saved ? "" : " This browser is blocking storage, so it will be lost on refresh.");
+}
+
+function moveBook(id, shelf) {
+  const book = books.find(b => b.id === id);
+  book.shelf = shelf;
+  const ok = save();
+  render();
+  focusSpine(id);
+  say("Moved " + book.title + " to " + SHELVES[shelf] + ".", ok);
+}
+
+function removeBook(id) {
+  const book = books.find(b => b.id === id);
+  if (!confirm("Remove " + book.title + " from BookNook?")) return;
+  books = books.filter(b => b.id !== id);
+  selected = null;
+  const ok = save();
+  render();
+  say("Removed " + book.title + ".", ok);
+}
+
+$("toggle").onclick = () => {
+  const open = $("form").hidden;
+  $("form").hidden = !open;
+  $("toggle").setAttribute("aria-expanded", open);
+  if (open) $("form").elements.title.focus();
+};
+
+$("form").onsubmit = event => {
+  event.preventDefault();
+  const data = new FormData(event.target);
+  const title = data.get("title").trim(), author = data.get("author").trim();
+  if (!title || !author) { say("Enter a title and an author."); return; }
+  const id = Math.max(0, ...books.map(b => b.id)) + 1;
+  books.push({ id, title, author, pages: Number(data.get("pages")), shelf: data.get("shelf") });
+  selected = id;
+  $("search").value = "";
+  const ok = save();
+  event.target.reset();
+  render();
+  say("Saved " + title + ".", ok);
+};
+
+$("search").oninput = () => {
+  render();
+  const q = $("search").value.trim().toLowerCase();
+  const n = books.filter(b => (b.title + " " + b.author).toLowerCase().includes(q)).length;
+  say(!q ? "" : n ? n + (n === 1 ? " book matches." : " books match.") : "No match. Check the spelling, or add the book.");
+};
+
+render();
+</script>
+</body>
+</html>

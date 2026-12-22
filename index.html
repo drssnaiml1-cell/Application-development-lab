@@ -82,6 +82,8 @@ pre code { font-size: 1em; }
 
 .begin { background: var(--mist); padding: 4rem 0; }
 .begin pre { background: #fff; }
+.begin p { margin-top: .8rem; }
+.begin a { color: var(--navy); font-weight: 700; }
 .begin ol { margin: 1.5rem 0 0; padding-left: 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 .begin li::marker { font-weight: 700; color: var(--navy); }
 .begin li pre { margin-top: .6rem; }
@@ -193,6 +195,7 @@ footer a { color: var(--gold-pale); }
   <section class="begin">
     <div class="wrap">
       <h2>Build your own version</h2>
+      <p>New to Git? <a href="git-to-github.html">Follow the Git to GitHub guide</a>, or <a href="git-commands.html">type any Git command to have it explained</a>.</p>
       <ol>
         <li>Fork the repository on GitHub, then clone your fork. Replace <code>your-username</code> with your own.
           <pre><code>git clone https://github.com/your-username/Application-development-lab.git

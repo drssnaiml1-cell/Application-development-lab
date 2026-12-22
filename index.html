@@ -3,112 +3,347 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Application Development Lab | BookNook</title>
-<meta name="description" content="Application Development Lab, Sanjivani University. Use BookNook, a small reading tracker, then open its source and build your own version.">
+<title>Application Development Lab</title>
+<meta name="description" content="Learn Git and GitHub step by step, have any Git command explained, build commands, and explore the BookNook lab project.">
 <style>
+/* ---------- Shared by every tab ---------- */
 :root {
-  --navy: #14264a;
-  --navy-deep: #0d1a35;
-  --navy-soft: #2b4474;
-  --gold: #d9a728;
-  --gold-pale: #f6e7ba;
-  --paper: #ffffff;
-  --mist: #eef2f8;
-  --ink: #1b2436;
-  --muted: #526078;
+  --navy: #14264a; --navy-deep: #0d1a35; --navy-soft: #2b4474; --gold: #d9a728; --gold-pale: #f6e7ba;
+  --paper: #fff; --mist: #eef2f8; --rule: #c8d1e0; --ink: #1b2436; --muted: #526078; --warn: #8a1f2b; --green: #1f6a5d;
   --serif: "Times New Roman", Times, "Liberation Serif", serif;
   --code: Consolas, Menlo, "Liberation Mono", monospace;
+  --bar: 60px;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1.125rem/1.6 var(--serif); }
-.wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
-h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+html { scroll-padding-top: calc(var(--bar) + 12px); }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 1.125rem/1.5 var(--serif); }
+h1, h2, h3, p, ol, ul, pre { margin: 0; padding: 0; }
+h1, h2, h3 { line-height: 1.15; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.wrap { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
+[hidden] { display: none !important; }
 
-/* ---------- App ---------- */
-.app { background: var(--navy); color: #fff; padding: 2.5rem 0 3.5rem; }
-.app h1 { font-size: clamp(2.3rem, 6vw, 4rem); font-weight: 700; letter-spacing: -.015em; }
-.lead { max-width: 62ch; margin-top: .8rem; color: #d5deee; font-size: 1.2rem; }
-.tools { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-top: 2rem; }
-.tools label, .add label { display: grid; gap: .2rem; font-size: 1rem; }
-.tools label { flex: 1 1 240px; max-width: 360px; }
-input, select { width: 100%; min-height: 46px; padding: .4rem .7rem; border: 1px solid #8593ae; border-radius: 3px; background: #fff; color: var(--ink); }
-.btn { min-height: 46px; padding: .4rem 1.1rem; border: 1px solid transparent; border-radius: 3px; font-weight: 700; }
-.gold { background: var(--gold); color: var(--navy-deep); }
-.gold:hover { background: #e9bb43; }
-.line { background: transparent; border-color: #9fb0cd; color: #fff; }
-.line:hover, .line[aria-pressed="true"] { background: #fff; color: var(--navy); }
-
-.add { display: grid; grid-template-columns: 2fr 1.5fr .8fr 1fr auto; gap: .9rem; align-items: end; margin-top: 1.25rem; padding: 1.25rem; background: var(--navy-deep); }
-.add[hidden] { display: none; }
-
-.shelf { margin-top: 2rem; }
-.shelf h2 { font-size: 1.3rem; }
-.shelf h2 span { font-weight: 400; color: #b9c6dd; }
-.row { display: flex; align-items: flex-end; gap: 4px; min-height: 236px; padding: 12px 10px 0; overflow-x: auto; border-bottom: 12px solid var(--gold); }
-.row p { align-self: center; color: #c6d1e5; }
-.spine { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border: 0; border-radius: 3px 3px 0 0; writing-mode: vertical-rl; text-align: left; overflow: hidden; transition: transform .15s; }
-.spine b { font-size: 1.05rem; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.spine:hover, .spine[aria-pressed="true"] { transform: translateY(-9px); }
-.spine:focus-visible { outline-offset: -4px; outline-color: #000; box-shadow: inset 0 0 0 7px #fff; }
-.spine.dim { opacity: .18; }
-.c0 { background: #f6e7ba; color: #14264a; }
-.c1 { background: #40619c; color: #fff; }
-.c2 { background: #ffffff; color: #14264a; }
-.c3 { background: #7d2f3a; color: #fff; }
-.c4 { background: #a9bfe3; color: #14264a; }
-.c5 { background: #1f6a5d; color: #fff; }
-
-.detail { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; margin-top: 2rem; padding: 1.25rem; background: var(--navy-deep); min-height: 100px; }
-.detail h3 { font-size: 1.45rem; overflow-wrap: anywhere; }
-.detail p { color: #d5deee; }
-.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-.status { min-height: 1.6em; margin-top: .8rem; color: var(--gold-pale); }
-
-/* ---------- Lab notes ---------- */
-.notes { padding: 4.5rem 0; }
-.notes h2, .begin h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); color: var(--navy); }
-.notes > .wrap > p { max-width: 65ch; margin-top: .8rem; }
-.part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem 3rem; padding: 2rem 0; border-top: 1px solid #c8d1e0; }
-.part:first-of-type { margin-top: 2.5rem; }
-.part h3 { font-size: 1.5rem; color: var(--navy); margin-bottom: .5rem; }
-.try { margin-top: .9rem; padding-left: .9rem; border-left: 4px solid var(--gold); }
-pre { margin: 0; padding: 1.1rem 1.25rem; background: var(--mist); overflow-x: auto; font: .95rem/1.6 var(--code); }
-code { font-family: var(--code); font-size: .88em; }
-pre code { font-size: 1em; }
-
-.begin { background: var(--mist); padding: 4rem 0; }
-.begin pre { background: #fff; }
-.begin p { margin-top: .8rem; }
-.begin a { color: var(--navy); font-weight: 700; }
-.begin ol { margin: 1.5rem 0 0; padding-left: 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-.begin li::marker { font-weight: 700; color: var(--navy); }
-.begin li pre { margin-top: .6rem; }
+.bar { position: sticky; top: 0; z-index: 10; background: var(--navy-deep); color: #fff; }
+.bar .wrap { display: flex; align-items: stretch; justify-content: space-between; gap: 1rem 2rem; min-height: var(--bar); }
+.bar p { align-self: center; font-size: 1.2rem; font-weight: 700; }
+.bar nav { display: flex; }
+.bar a { display: flex; align-items: center; padding: 0 1rem; border-bottom: 4px solid transparent; border-top: 4px solid transparent; color: #d5deee; text-decoration: none; }
+.bar a:hover { color: #fff; background: var(--navy); }
+.bar a[aria-current] { color: #fff; border-bottom-color: var(--gold); }
+.bar a:focus-visible { outline-offset: -4px; }
 footer { background: var(--navy-deep); color: #d5deee; padding: 2rem 0; }
 footer a { color: var(--gold-pale); }
-
-@media (max-width: 820px) {
-  .add { grid-template-columns: 1fr 1fr; }
-  .add .wide { grid-column: 1 / -1; }
-  .part { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 900px) {
+  :root { --bar: 0px; }
+  .bar { position: static; }
+  .bar .wrap { display: block; padding: .8rem 0 0; }
+  .bar nav { display: grid; grid-template-columns: 1fr 1fr; margin-top: .5rem; }
+  .bar a { min-height: 46px; padding: 0 .3rem; }
 }
-@media (prefers-reduced-motion: reduce) { .spine { transition: none; } }
+
+/* ---------- Git to GitHub ---------- */
+.v-guide header { background: var(--navy); color: #fff; padding: 1.75rem 0 1.75rem; }
+.v-guide header a { color: var(--gold-pale); margin-right: 1rem; }
+.v-guide header h1 { margin-top: .6rem; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.01em; }
+.v-guide header p { max-width: 66ch; margin-top: .6rem; color: #d5deee; }
+.v-guide .names { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin-top: 1.3rem; }
+.v-guide .names label { display: grid; gap: .2rem; }
+.v-guide .names input { width: 100%; min-height: 46px; padding: .4rem .7rem; border: 1px solid #8593ae; border-radius: 3px; background: #fff; color: var(--ink); }
+.v-guide .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 2.5rem; padding: 2rem 0 4rem; align-items: start; }
+.v-guide #toc { list-style: none; border-right: 1px solid var(--rule); padding-right: 1.25rem; }
+.v-guide #toc h2 { margin: 1rem 0 .3rem; font-size: 1.1rem; color: var(--navy); }
+.v-guide #toc li:first-child h2 { margin-top: 0; }
+.v-guide #toc button { display: grid; grid-template-columns: 1.9rem 1fr; width: 100%; padding: .32rem .5rem; border: 0; border-radius: 3px; background: none; text-align: left; line-height: 1.3; }
+.v-guide #toc button:hover { background: var(--mist); }
+.v-guide #toc button[aria-current] { background: var(--navy); color: #fff; }
+.v-guide .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.v-guide .place { min-height: 216px; padding: .8rem; background: var(--mist); border-top: 6px solid #a9b6cc; }
+.v-guide .place.off { background: #fff; outline: 2px dashed var(--rule); outline-offset: -2px; border-top-color: transparent; }
+.v-guide .place.live { border-top-color: var(--gold); background: #fbf5e2; }
+.v-guide .place h3 { font-size: 1.1rem; line-height: 1.2; color: var(--navy); }
+.v-guide .place p { min-height: 2.6em; font-size: 1rem; line-height: 1.3; color: var(--muted); }
+.v-guide .chip { position: relative; margin-top: .5rem; padding: .45rem .6rem; border-radius: 3px; background: #fff; border: 1px solid #9aa8c0; line-height: 1.25; overflow-wrap: anywhere; }
+.v-guide .chip b { display: block; font: 700 .95rem/1.3 var(--code); }
+.v-guide .chip.new { border-left: 6px solid var(--warn); }
+.v-guide .chip.staged { border-left: 6px solid var(--gold); }
+.v-guide .chip.saved { border-left: 6px solid var(--green); }
+.v-guide .chip.commit { background: var(--navy); border-color: var(--navy); color: #fff; }
+.v-guide .move { margin-top: .7rem; min-height: 1.5em; color: var(--navy); font-weight: 700; }
+.v-guide .step { margin-top: 1.4rem; }
+.v-guide .step h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1.15; color: var(--navy); }
+.v-guide .step h2:focus { outline: none; }
+.v-guide .step > p { max-width: 70ch; margin-top: .5rem; }
+.v-guide .step ol { margin: .6rem 0 0; padding-left: 1.5rem; max-width: 70ch; }
+.v-guide .step h3 { margin-top: 1.2rem; font-size: 1.15rem; }
+.v-guide .cmd { display: flex; margin-top: .5rem; }
+.v-guide .cmd code { flex: 1; min-width: 0; padding: .75rem 1rem; background: var(--navy-deep); color: #fff; font: 1rem/1.5 var(--code); overflow-wrap: anywhere; white-space: pre-wrap; border-radius: 3px 0 0 3px; }
+.v-guide .cmd button { flex: none; width: 92px; border: 0; background: var(--gold); color: var(--navy-deep); font-weight: 700; border-radius: 0 3px 3px 0; }
+.v-guide .why { display: inline-block; margin-top: .3rem; color: var(--navy); }
+.v-guide .out { margin-top: .4rem; padding: .8rem 1rem; background: var(--mist); font: .95rem/1.5 var(--code); white-space: pre-wrap; overflow-wrap: anywhere; }
+.v-guide .trouble { margin-top: 1.2rem; padding-left: .9rem; border-left: 4px solid var(--gold); max-width: 70ch; }
+.v-guide .trouble dt { font-weight: 700; }
+.v-guide .trouble dd { margin: 0 0 .5rem; }
+.v-guide .trouble code, .v-guide .step p code, .v-guide .step li code { font: .9em var(--code); overflow-wrap: anywhere; }
+.v-guide .nav { display: flex; gap: .7rem; align-items: center; margin-top: 1.6rem; }
+.v-guide .nav button { min-height: 48px; padding: 0 1.4rem; border: 1px solid var(--navy); border-radius: 3px; background: #fff; color: var(--navy); font-weight: 700; }
+.v-guide .nav .next { background: var(--navy); color: #fff; }
+.v-guide .nav button:disabled { opacity: .4; cursor: default; }
+.v-guide .nav span { color: var(--muted); }
+@media (max-width: 900px) {
+  .v-guide .names { grid-template-columns: 1fr 1fr; }
+  .v-guide .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 1.25rem; }
+  .v-guide .layout nav { order: 2; }
+  .v-guide #toc { border-right: 0; border-top: 1px solid var(--rule); padding: 1rem 0 0; }
+  .v-guide .board { grid-template-columns: 1fr 1fr; }
+  .v-guide .place { min-height: 150px; }
+  .v-guide .place p { min-height: 0; }
+}
+
+/* ---------- Explain and Build ---------- */
+.v-git header { background: var(--navy); color: #fff; padding: 1.75rem 0 2rem; }
+.v-git header a { color: var(--gold-pale); }
+.v-git header h1 { margin-top: .6rem; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.01em; }
+.v-git header p { max-width: 64ch; margin-top: .6rem; color: #d5deee; }
+.v-git .layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 3rem; align-items: start; }
+.v-git .side { position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); display: flex; flex-direction: column; padding: 1.5rem 0; border-right: 1px solid var(--rule); }
+.v-git .side label { display: grid; gap: .25rem; padding-right: 1.25rem; }
+.v-git input { width: 100%; min-height: 46px; padding: .4rem .7rem; background: #fff; border: 1px solid #7f8ca5; border-radius: 3px; }
+.v-git #count { padding: .5rem 0; color: var(--muted); font-size: 1rem; }
+.v-git #list { overflow-y: auto; flex: 1; padding: 3px 1.25rem 3px 3px; }
+.v-git #list h2 { margin: 1.1rem 0 .3rem; font-size: 1.15rem; color: var(--navy); }
+.v-git #list section:first-child h2 { margin-top: 0; }
+.v-git #list ul { list-style: none; }
+.v-git #list button { width: 100%; padding: .35rem .6rem; border: 0; border-radius: 3px; background: none; text-align: left; line-height: 1.3; }
+.v-git #list button:hover { background: var(--mist); }
+.v-git #list button[aria-current="true"] { background: var(--navy); color: #fff; }
+.v-git #list b { font: 700 1rem var(--code); }
+.v-git #list span { display: block; color: var(--muted); font-size: 1rem; }
+.v-git #list button[aria-current="true"] span { color: #d5deee; }
+.v-git .main { padding: 2rem 0 4rem; min-width: 0; scroll-margin-top: 0; }
+.v-git .main h2 { font: 700 clamp(1.6rem, 4vw, 2.2rem)/1.2 var(--code); color: var(--navy); overflow-wrap: anywhere; }
+.v-git .main h2:focus { outline: none; }
+.v-git .main > div > p { margin-top: .3rem; font-size: 1.25rem; }
+.v-git .flow { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 1.5rem; list-style: none; }
+.v-git .flow li { position: relative; padding: .7rem .8rem; background: var(--mist); color: var(--muted); border-right: 2px solid #fff; line-height: 1.25; }
+.v-git .flow .on { background: var(--navy); color: #fff; }
+.v-git .flow .to { background: var(--gold); color: var(--navy-deep); }
+.v-git .flow b { display: block; }
+.v-git .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .9rem 1.1rem; margin-top: 1.5rem; padding: 1.25rem; background: var(--mist); }
+.v-git .fields label { display: grid; gap: .2rem; }
+.v-git .fields label::first-letter { text-transform: uppercase; }
+.v-git .fields input { font-family: var(--code); font-size: 1rem; }
+.v-git .form { padding: 1.25rem 0; border-top: 1px solid var(--rule); }
+.v-git .forms { margin-top: .6rem; }
+.v-git .form h3 { font-size: 1.2rem; }
+.v-git .cmd { display: flex; margin-top: .45rem; }
+.v-git .cmd code { flex: 1; min-width: 0; padding: .75rem 1rem; background: var(--navy-deep); color: #fff; font: 1rem/1.5 var(--code); overflow-wrap: anywhere; border-radius: 3px 0 0 3px; white-space: pre-wrap; }
+.v-git .cmd mark { background: none; color: #f0c75e; }
+.v-git .cmd button { flex: none; width: 92px; border: 0; background: var(--gold); color: var(--navy-deep); font-weight: 700; border-radius: 0 3px 3px 0; }
+.v-git .cmd button:hover { background: #e9bb43; }
+.v-git .warn { margin-top: .45rem; color: var(--warn); }
+.v-git .msg { min-height: 1.5em; margin-top: .6rem; color: var(--navy); font-weight: 700; }
+.v-git .tip { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); max-width: 70ch; }
+.v-git .tip a { color: var(--navy); }
+@media (max-width: 860px) {
+  .v-git .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .v-git .side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .v-git .side label, .v-git #list { padding-right: 3px; }
+  .v-git #list { max-height: 44vh; flex: none; }
+  .v-git .flow { grid-template-columns: 1fr 1fr; gap: 2px; }
+}
+.v-git .ask { display: flex; flex-wrap: wrap; gap: .7rem; align-items: end; margin-top: 1.4rem; }
+.v-git .ask label { flex: 1 1 420px; display: grid; gap: .25rem; }
+.v-git .ask input { min-height: 54px; font: 1.1rem var(--code); color: var(--ink); }
+.v-git .ask button { min-height: 54px; padding: 0 1.6rem; border: 0; border-radius: 3px; background: var(--gold); color: var(--navy-deep); font-weight: 700; }
+.v-git .ask button:hover { background: #e9bb43; }
+.v-git #samples { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; max-width: none; }
+.v-git #samples button { padding: .25rem 0; border: 0; background: none; color: var(--gold-pale); font: 1rem var(--code); text-decoration: underline; text-align: left; }
+.v-git #answer:not(:empty) { padding: 2rem 0 2.25rem; }
+.v-git #answer h2 { font: 700 clamp(1.2rem, 3vw, 1.6rem)/1.3 var(--code); color: var(--navy); overflow-wrap: anywhere; }
+.v-git #answer h3 { font-size: 1.3rem; color: var(--navy); }
+.v-git #answer .join { margin: 1.75rem 0 .5rem; font-weight: 700; }
+.v-git .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; margin-top: 1.5rem; }
+.v-git dl { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); margin: .5rem 0 0; }
+.v-git dt, .v-git dd { margin: 0; padding: .55rem 0; border-top: 1px solid var(--rule); }
+.v-git dt { padding-right: 1rem; font: 700 1rem/1.5 var(--code); overflow-wrap: anywhere; }
+.v-git #answer ol { margin: .5rem 0 0; padding-left: 1.5rem; }
+.v-git #answer li { padding: .4rem 0 .4rem .3rem; }
+.v-git #answer .flow li { padding: .7rem .8rem; }
+.v-git #answer li::marker { font-weight: 700; color: var(--navy); }
+.v-git .check, .v-git .more { margin-top: .9rem; }
+.v-git .use { padding: .1rem 0; border: 0; background: none; color: var(--navy); font: 700 1rem var(--code); text-decoration: underline; text-align: left; }
+.v-git .more .use { font-family: var(--serif); font-size: 1.125rem; }
+.v-git .build { background: var(--navy); color: #fff; padding: 1.25rem 0; }
+.v-git .build h2 { font-size: 1.7rem; }
+.v-git .build p { color: #d5deee; }
+.v-git .head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.v-git .head button { flex: none; padding: 0; border: 0; background: none; color: var(--navy); text-decoration: underline; }
+@media (max-width: 860px) {
+  .v-git .two { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- BookNook ---------- */
+.v-books .app { background: var(--navy); color: #fff; padding: 2.5rem 0 3.5rem; }
+.v-books .app h1 { font-size: clamp(2.3rem, 6vw, 4rem); font-weight: 700; letter-spacing: -.015em; }
+.v-books .lead { max-width: 62ch; margin-top: .8rem; color: #d5deee; font-size: 1.2rem; }
+.v-books .tools { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-top: 2rem; }
+.v-books .tools label, .v-books .add label { display: grid; gap: .2rem; font-size: 1rem; }
+.v-books .tools label { flex: 1 1 240px; max-width: 360px; }
+.v-books input, .v-books select { width: 100%; min-height: 46px; padding: .4rem .7rem; border: 1px solid #8593ae; border-radius: 3px; background: #fff; color: var(--ink); }
+.v-books .btn { min-height: 46px; padding: .4rem 1.1rem; border: 1px solid transparent; border-radius: 3px; font-weight: 700; }
+.v-books .gold { background: var(--gold); color: var(--navy-deep); }
+.v-books .gold:hover { background: #e9bb43; }
+.v-books .line { background: transparent; border-color: #9fb0cd; color: #fff; }
+.v-books .line:hover, .v-books .line[aria-pressed="true"] { background: #fff; color: var(--navy); }
+.v-books .add { display: grid; grid-template-columns: 2fr 1.5fr .8fr 1fr auto; gap: .9rem; align-items: end; margin-top: 1.25rem; padding: 1.25rem; background: var(--navy-deep); }
+.v-books .add[hidden] { display: none; }
+.v-books .shelf { margin-top: 2rem; }
+.v-books .shelf h2 { font-size: 1.3rem; }
+.v-books .shelf h2 span { font-weight: 400; color: #b9c6dd; }
+.v-books .row { display: flex; align-items: flex-end; gap: 4px; min-height: 236px; padding: 12px 10px 0; overflow-x: auto; border-bottom: 12px solid var(--gold); }
+.v-books .row p { align-self: center; color: #c6d1e5; }
+.v-books .spine { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border: 0; border-radius: 3px 3px 0 0; writing-mode: vertical-rl; text-align: left; overflow: hidden; transition: transform .15s; }
+.v-books .spine b { font-size: 1.05rem; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-books .spine:hover, .v-books .spine[aria-pressed="true"] { transform: translateY(-9px); }
+.v-books .spine:focus-visible { outline-offset: -4px; outline-color: #000; box-shadow: inset 0 0 0 7px #fff; }
+.v-books .spine.dim { opacity: .18; }
+.v-books .c0 { background: #f6e7ba; color: #14264a; }
+.v-books .c1 { background: #40619c; color: #fff; }
+.v-books .c2 { background: #ffffff; color: #14264a; }
+.v-books .c3 { background: #7d2f3a; color: #fff; }
+.v-books .c4 { background: #a9bfe3; color: #14264a; }
+.v-books .c5 { background: #1f6a5d; color: #fff; }
+.v-books .detail { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; margin-top: 2rem; padding: 1.25rem; background: var(--navy-deep); min-height: 100px; }
+.v-books .detail h3 { font-size: 1.45rem; overflow-wrap: anywhere; }
+.v-books .detail p { color: #d5deee; }
+.v-books .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.v-books .status { min-height: 1.6em; margin-top: .8rem; color: var(--gold-pale); }
+.v-books .notes { padding: 4.5rem 0; }
+.v-books .notes h2, .v-books .begin h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); color: var(--navy); }
+.v-books .notes > .wrap > p { max-width: 65ch; margin-top: .8rem; }
+.v-books .part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem 3rem; padding: 2rem 0; border-top: 1px solid #c8d1e0; }
+.v-books .part:first-of-type { margin-top: 2.5rem; }
+.v-books .part h3 { font-size: 1.5rem; color: var(--navy); margin-bottom: .5rem; }
+.v-books .try { margin-top: .9rem; padding-left: .9rem; border-left: 4px solid var(--gold); }
+.v-books pre { margin: 0; padding: 1.1rem 1.25rem; background: var(--mist); overflow-x: auto; font: .95rem/1.6 var(--code); }
+.v-books code { font-family: var(--code); font-size: .88em; }
+.v-books pre code { font-size: 1em; }
+.v-books .begin { background: var(--mist); padding: 4rem 0; }
+.v-books .begin pre { background: #fff; }
+.v-books .begin p { margin-top: .8rem; }
+.v-books .begin a { color: var(--navy); font-weight: 700; }
+.v-books .begin ol { margin: 1.5rem 0 0; padding-left: 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.v-books .begin li::marker { font-weight: 700; color: var(--navy); }
+.v-books .begin li pre { margin-top: .6rem; }
+.v-books footer { background: var(--navy-deep); color: #d5deee; padding: 2rem 0; }
+.v-books footer a { color: var(--gold-pale); }
+@media (max-width: 820px) {
+  .v-books .add { grid-template-columns: 1fr 1fr; }
+  .v-books .add .wide { grid-column: 1 / -1; }
+  .v-books .part { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-books .spine { transition: none; }
+}
 </style>
 </head>
 <body>
+<div class="bar">
+  <div class="wrap">
+    <p>Application Development Lab</p>
+    <nav aria-label="Main">
+      <a href="#guide">Git to GitHub</a>
+      <a href="#explain">Explain a command</a>
+      <a href="#build">Build a command</a>
+      <a href="#booknook">BookNook</a>
+    </nav>
+  </div>
+</div>
 
 <main>
+<!-- ==================== Git to GitHub ==================== -->
+<div class="v-guide" id="view-guide">
+<header>
+  <div class="wrap">
+    <h1>Git to GitHub, step by step</h1>
+    <p>Follow these steps to put your first project on GitHub. Type your details here and every command below will use them. They stay on this page and are not sent anywhere.</p>
+    <div class="names">
+      <label>Your name <input data-key="name" placeholder="Asha Patil" autocomplete="off"></label>
+      <label>Email used on GitHub <input data-key="email" type="email" placeholder="asha@example.com" autocomplete="off"></label>
+      <label>GitHub username <input data-key="user" placeholder="asha-patil" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>Project name <input data-key="repo" placeholder="my-first-repo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav aria-label="Steps"><ol id="toc"></ol></nav>
+  <div>
+    <div class="board" id="board" aria-hidden="true"></div>
+    <p class="move" id="move"></p>
+    <div class="step" id="step"></div>
+    <div class="nav">
+      <button type="button" id="back">Back</button>
+      <button type="button" id="next" class="next">Next step</button>
+      <span id="place"></span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== Explain a command ==================== -->
+<div class="v-git" id="view-explain" hidden>
+<header>
+  <div class="wrap">
+    <h1>Explain a command</h1>
+    <p>Type any Git command to see what each part means and what happens, step by step. Nothing runs on this page, so it is safe to try anything.</p>
+    <form class="ask" id="ask">
+      <label>Your Git command
+        <input id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder='git commit -m "Add login form"'>
+      </label>
+      <button>Explain</button>
+    </form>
+    <p id="samples">Try: <button type="button">git add .</button> <button type="button">git reset --hard HEAD~1</button> <button type="button">git push -u origin main</button></p>
+  </div>
+</header>
+<section class="wrap" id="answer" aria-live="polite"></section>
+</div>
+
+<!-- ==================== Build a command ==================== -->
+<div class="v-git" id="view-build" hidden>
+<header>
+  <div class="wrap">
+    <h1>Build a command</h1>
+    <p>Not sure what to type? Pick a task, fill in the boxes, and copy the finished command into your terminal.</p>
+  </div>
+</header>
+<div class="wrap layout">
+  <nav class="side" aria-label="Git commands">
+    <label>Search by command or task
+      <input id="search" type="search" autocomplete="off" placeholder="undo, branch, stash">
+    </label>
+    <p id="count" role="status"></p>
+    <div id="list"></div>
+  </nav>
+  <div class="main" id="main">
+    <div id="panel"></div>
+    <p class="tip">On Windows, use Git Bash. Some commands here do not work the same way in PowerShell. The list covers every command in Git 2.43, and a few need extra tools installed. Full details are in the <a href="https://git-scm.com/docs">official Git documentation</a>.</p>
+  </div>
+</div>
+</div>
+
+<!-- ==================== BookNook ==================== -->
+<div class="v-books" id="view-booknook" hidden>
   <section class="app">
     <div class="wrap">
-      <h1>Application Development Lab</h1>
-      <p class="lead">This is BookNook, a small reading tracker. Use it first: pick a book, move it to another shelf, add one of your own. Then read how it works and build your version.</p>
+      <h1>BookNook</h1>
+      <p class="lead">This small reading tracker is the lab project. Use it first: pick a book, move it to another shelf, add one of your own. Then read how it works and build your version.</p>
 
       <div class="tools">
         <label>Find a book by title or author
-          <input id="search" type="search" autocomplete="off">
+          <input id="book-search" type="search" autocomplete="off">
         </label>
         <button class="btn gold" id="toggle" type="button" aria-expanded="false" aria-controls="form">Add a book</button>
       </div>
@@ -136,7 +371,7 @@ footer a { color: var(--gold-pale); }
   <section class="notes">
     <div class="wrap">
       <h2>How BookNook works</h2>
-      <p>The whole application is this one file. It has no framework and nothing to install. Four ideas carry it, and each one has a small change for you to try.</p>
+      <p>The code is inside this one file, index.html. It has no framework and nothing to install. Four ideas carry it, and each one has a small change for you to try.</p>
 
       <article class="part">
         <div>
@@ -195,7 +430,7 @@ footer a { color: var(--gold-pale); }
   <section class="begin">
     <div class="wrap">
       <h2>Build your own version</h2>
-      <p>New to Git? <a href="git-to-github.html">Follow the Git to GitHub guide</a>, or <a href="git-commands.html">type any Git command to have it explained</a>.</p>
+      <p>New to Git? <a href="#guide">Follow the Git to GitHub guide</a> first.</p>
       <ol>
         <li>Fork the repository on GitHub, then clone your fork. Replace <code>your-username</code> with your own.
           <pre><code>git clone https://github.com/your-username/Application-development-lab.git
@@ -208,6 +443,7 @@ git push</code></pre></li>
       </ol>
     </div>
   </section>
+</div>
 </main>
 
 <footer>
@@ -217,7 +453,1813 @@ git push</code></pre></li>
   </div>
 </footer>
 
+<!--
+  Command data. To add a command, follow this pattern:
+  ## Group name
+  @command Short description >from,to     (the flow is optional: w folder, s staging, l local, r remote)
+  Task :: git command <box name> :: Optional warning
+-->
+<script type="text/plain" id="data">
+## Start and set up
+@init Turn a folder into a Git repository
+In the current folder :: git init
+In a new folder, with a named first branch :: git init -b <branch> <folder>
+Bare repository, for use as a shared remote :: git init --bare <folder>
+@clone Copy a repository to your computer >r,l
+Whole repository :: git clone <url>
+Into a folder you name :: git clone <url> <folder>
+One branch only :: git clone --branch <branch> --single-branch <url>
+Latest commit only, for a faster download :: git clone --depth 1 <url>
+@config Read or change Git settings
+Set your name :: git config --global user.name "<your name>"
+Set your email :: git config --global user.email "<email>"
+List all settings and where each comes from :: git config --list --show-origin
+Read one setting :: git config --get <setting>
+Change one setting in this repository :: git config <setting> "<value>"
+Remove one setting from this repository :: git config --unset <setting>
+@help Open Git's own guides
+Help for one command :: git help <command>
+Short help in the terminal :: git <command> -h
+List every command :: git help -a
+@version Show which version of Git is installed
+Version :: git version
+Version with build details :: git version --build-options
+
+## Save your work
+@status See what has changed and what is staged
+Full status :: git status
+Short status with branch :: git status -sb
+Include ignored files :: git status --ignored
+@add Choose changes for the next commit >w,s
+One file or folder :: git add <file>
+Everything that changed :: git add -A
+Choose parts of a file one by one :: git add -p <file>
+Preview without staging :: git add --dry-run <file>
+@commit Record the staged changes >s,l
+With a message :: git commit -m "<message>"
+Stage tracked files and commit together :: git commit -am "<message>"
+Fix the last commit's message :: git commit --amend -m "<message>" :: This replaces the last commit. Avoid it if you have already pushed.
+Add staged changes to the last commit :: git commit --amend --no-edit :: This replaces the last commit. Avoid it if you have already pushed.
+Commit with no changes :: git commit --allow-empty -m "<message>"
+@diff Compare versions of your files
+Changes not yet staged :: git diff
+Changes staged for the next commit :: git diff --staged
+Between two branches or commits :: git diff <commit> <other commit>
+One file only :: git diff -- <file>
+Only a summary of changed files :: git diff --stat
+@mv Move or rename a file
+Move or rename :: git mv <file> <new file>
+@rm Delete a file and stage the deletion
+Delete the file :: git rm <file> :: The file is removed from your folder too.
+Stop tracking it but keep it on disk :: git rm --cached <file>
+Delete a folder :: git rm -r <folder> :: The whole folder is removed from disk.
+@stash Set unfinished work aside >w,l
+Set work aside with a note :: git stash push -m "<message>"
+Include new files :: git stash push -u
+List what is set aside :: git stash list
+Bring the latest back :: git stash pop
+Bring one back and keep a copy :: git stash apply stash@{<number>}
+Bring it back on a new branch :: git stash branch <branch>
+See what one contains :: git stash show -p stash@{<number>}
+Delete one :: git stash drop stash@{<number>} :: The stashed work is hard to recover.
+Delete all :: git stash clear :: All stashed work is hard to recover.
+
+## Work with branches
+@branch List, create, rename or delete branches
+List local branches :: git branch
+List remote branches too :: git branch -a
+Create a branch :: git branch <branch>
+Rename the current branch :: git branch -m <branch>
+Delete a merged branch :: git branch -d <branch>
+Delete a branch even if not merged :: git branch -D <branch> :: Commits found only on this branch can be lost.
+Link the current branch to a remote branch :: git branch --set-upstream-to=<remote>/<branch>
+@switch Move to another branch >l,w
+Existing branch :: git switch <branch>
+Create a branch and move to it :: git switch -c <branch>
+Previous branch :: git switch -
+Look at an old commit :: git switch --detach <commit>
+@checkout Older command that switches branches or restores files >l,w
+Existing branch :: git checkout <branch>
+Create a branch and move to it :: git checkout -b <branch>
+Restore a file :: git checkout -- <file> :: Unsaved changes in this file are lost.
+@merge Join another branch into the current one
+Merge a branch :: git merge <branch>
+Always make a merge commit :: git merge --no-ff <branch>
+Combine into one set of staged changes :: git merge --squash <branch>
+Stop and go back :: git merge --abort
+Continue after fixing conflicts :: git merge --continue
+@rebase Replay your commits on top of another branch
+On top of a branch :: git rebase <branch> :: This rewrites your commits. Avoid it on a branch other people use.
+Edit, join or reorder recent commits :: git rebase -i HEAD~<number> :: This rewrites your commits. Avoid it on a branch other people use.
+Continue after fixing conflicts :: git rebase --continue
+Skip the current commit :: git rebase --skip :: The skipped commit is left out of the branch.
+Stop and go back :: git rebase --abort
+@cherry-pick Copy chosen commits onto the current branch
+One commit :: git cherry-pick <commit>
+Copy changes without committing :: git cherry-pick --no-commit <commit>
+Continue after fixing conflicts :: git cherry-pick --continue
+Stop and go back :: git cherry-pick --abort
+@tag Name a commit, usually a release
+List tags :: git tag
+Create a tag with a note :: git tag -a <tag> -m "<message>"
+Tag an older commit :: git tag -a <tag> <commit> -m "<message>"
+Delete a local tag :: git tag -d <tag>
+@worktree Open several branches in separate folders
+Open a branch in another folder :: git worktree add <folder> <branch>
+List folders :: git worktree list
+Remove a folder :: git worktree remove <folder>
+Clean up records of deleted folders :: git worktree prune
+@mergetool Fix conflicts in a visual tool
+Open the tool set in your configuration :: git mergetool
+List available tools :: git mergetool --tool-help
+
+## Share with others
+@remote Manage links to other repositories
+List links :: git remote -v
+Add a link :: git remote add <remote> <url>
+Change an address :: git remote set-url <remote> <url>
+Rename a link :: git remote rename <remote> <new name>
+Remove a link :: git remote remove <remote>
+Show details :: git remote show <remote>
+@push Send your commits to a remote >l,r
+Current branch :: git push
+First push of a new branch :: git push -u <remote> <branch>
+Send one tag :: git push <remote> <tag>
+Send all tags :: git push --tags
+Delete a remote branch :: git push <remote> --delete <branch> :: The branch is deleted for everyone.
+Replace remote history, with a safety check :: git push --force-with-lease :: This rewrites the shared branch. Agree with your team first.
+Replace remote history, no safety check :: git push --force :: This can erase other people's commits. Use --force-with-lease instead.
+@pull Get new commits and merge them >r,w
+Current branch :: git pull
+A named branch :: git pull <remote> <branch>
+Put your commits on top :: git pull --rebase
+Only if no merge is needed :: git pull --ff-only
+@fetch Get new commits without changing your files >r,l
+Default remote :: git fetch
+From a named remote :: git fetch <remote>
+All remotes :: git fetch --all
+Also forget deleted remote branches :: git fetch --prune
+@submodule Use another repository inside this one
+Add one :: git submodule add <url> <folder>
+Download all after cloning :: git submodule update --init --recursive
+Update to the latest remote version :: git submodule update --remote
+Show status :: git submodule status
+@request-pull Write a summary asking someone to pull your work
+Summary of changes since a commit :: git request-pull <commit> <url> <branch>
+@bundle Pack a repository into one file, to share offline
+Pack everything :: git bundle create <output file> --all
+Check a bundle :: git bundle verify <file>
+@archive Export files as a zip, without history
+Zip of the current version :: git archive --format=zip --output=<output file> HEAD
+Zip of a tag or branch :: git archive --format=zip --output=<output file> <commit>
+
+## Look through history
+@log List commits
+Full list :: git log
+One line each, drawn as a graph :: git log --oneline --graph --all
+Last few commits :: git log -n <number>
+By one person :: git log --author="<your name>"
+Search messages :: git log --grep="<text>"
+History of a file, with changes :: git log -p --follow -- <file>
+Since a date :: git log --since="<date>"
+@show Show one commit, tag or old file
+A commit and its changes :: git show <commit>
+A file as it was in a commit :: git show <commit>:<file>
+@blame Show who last changed each line
+Whole file :: git blame <file>
+Some lines only :: git blame -L <number>,<last line> <file>
+@annotate Older form of blame
+Whole file :: git annotate <file>
+@grep Search inside tracked files
+Find text, with line numbers :: git grep -n "<text>"
+Ignore upper and lower case :: git grep -in "<text>"
+Search an older version :: git grep "<text>" <commit>
+@shortlog Count or group commits by person
+Count per person :: git shortlog -sn HEAD
+@describe Name a commit using the nearest tag
+Current commit :: git describe --tags --always
+@bisect Find the commit that introduced a bug
+Start :: git bisect start
+Mark this version as broken :: git bisect bad
+Mark an older version as working :: git bisect good <commit>
+Finish and return to your branch :: git bisect reset
+@reflog See where your branches have been, even after a mistake
+Recent moves :: git reflog
+Moves of one branch :: git reflog show <branch>
+@range-diff Compare two versions of the same branch
+Before and after a rebase :: git range-diff <branch> <commit> <other commit>
+@show-branch Compare branches and their commits
+All local branches :: git show-branch
+@whatchanged Older command for commits with changed files
+Recent history :: git whatchanged
+@difftool Compare versions in a visual tool
+Changes not yet staged :: git difftool
+List available tools :: git difftool --tool-help
+@notes Attach a note to a commit without changing it
+Add a note :: git notes add -m "<message>" <commit>
+Read a note :: git notes show <commit>
+Remove a note :: git notes remove <commit>
+@gitk Browse history in a window
+Current branch :: gitk
+All branches :: gitk --all
+@gui Commit from a window
+Open Git GUI :: git gui
+@citool Make one commit from a window
+Open the commit window :: git citool
+@instaweb Browse this repository in a web browser
+Start :: git instaweb
+Stop :: git instaweb --stop
+@gitweb Web page server script for repositories
+Read the guide :: git help gitweb
+
+## Undo and repair
+@restore Bring back an earlier version of a file >l,w
+Throw away unstaged changes :: git restore <file> :: Unsaved changes in this file are lost.
+Unstage a file, keep the changes :: git restore --staged <file>
+Take a file from an older commit :: git restore --source=<commit> <file> :: The current contents of this file are replaced.
+@revert Undo a commit by adding a new one
+Undo one commit :: git revert <commit>
+Undo without opening the editor :: git revert --no-edit <commit>
+Stop and go back :: git revert --abort
+@reset Move the current branch to another commit
+Undo commits, keep changes staged :: git reset --soft <commit>
+Undo commits, keep changes unstaged :: git reset --mixed <commit>
+Unstage a file :: git reset -- <file>
+Undo commits and discard changes :: git reset --hard <commit> :: Uncommitted changes are lost for good.
+@clean Delete files that Git does not track
+Preview what would be deleted :: git clean -n
+Delete untracked files :: git clean -f :: Deleted files cannot be recovered by Git. Preview first.
+Delete untracked folders too :: git clean -fd :: Deleted files cannot be recovered by Git. Preview first.
+@rerere Remember how you fixed a conflict
+Turn it on :: git config --global rerere.enabled true
+Show files being recorded :: git rerere status
+@replace Substitute one object for another
+Substitute a commit :: git replace <commit> <other commit>
+List substitutions :: git replace -l
+@filter-branch Rewrite the whole history
+Remove a file from all history :: git filter-branch --index-filter "git rm --cached --ignore-unmatch <file>" HEAD :: This rewrites every commit. Git itself recommends the separate git filter-repo tool instead.
+@fsck Check the repository for damage
+Full check :: git fsck --full
+Find lost commits :: git fsck --lost-found
+@diagnose Collect repository details for troubleshooting
+Create a zip report :: git diagnose
+@bugreport Start a bug report about Git
+Create the report file :: git bugreport
+
+## Patches and email
+@format-patch Save commits as patch files
+Last few commits :: git format-patch -<number> HEAD
+Commits not on another branch :: git format-patch <branch>
+@apply Apply a patch to your files
+Check it first :: git apply --check <patch file>
+Apply it :: git apply <patch file>
+@am Apply patches from email as commits
+Apply :: git am <patch file>
+Continue after fixing conflicts :: git am --continue
+Stop and go back :: git am --abort
+@send-email Send patches by email
+Preview without sending :: git send-email --dry-run --to="<email>" <patch file>
+Send :: git send-email --to="<email>" <patch file> :: This sends real email.
+@imap-send Place patches in an email drafts folder
+From a patch file :: git imap-send < <patch file>
+@quiltimport Import a set of Quilt patches
+From a patch folder :: git quiltimport --patches <folder>
+@cherry List commits not yet in another branch
+Compare with a branch :: git cherry -v <branch>
+@mailinfo Read the author and message from an emailed patch
+Split into message and patch files :: git mailinfo <output file> <other output file> < <patch file>
+@mailsplit Split a mailbox into single messages
+Split into a folder :: git mailsplit -o<folder> <file>
+@patch-id Give a patch an ID based on its content
+From a patch file :: git patch-id --stable < <patch file>
+@interpret-trailers Add lines such as "Reviewed-by" to a message
+Add a line to a message file :: git interpret-trailers --trailer "<text>" <file>
+
+## Keep a repository healthy
+@gc Compress and tidy the repository
+Normal clean-up :: git gc
+Only if needed :: git gc --auto
+@maintenance Run clean-up tasks
+Run now :: git maintenance run
+Run in the background on a schedule :: git maintenance start
+Stop the schedule :: git maintenance stop
+@count-objects Show how much space the repository uses
+Readable sizes :: git count-objects -vH
+@sparse-checkout Keep only some folders on disk
+Choose a folder :: git sparse-checkout set <folder>
+See what is chosen :: git sparse-checkout list
+Bring everything back :: git sparse-checkout disable
+@scalar Set up Git for very large repositories
+Clone a large repository :: scalar clone <url>
+Set up an existing repository :: scalar register <folder>
+@prune Delete objects nothing refers to
+Preview :: git prune -n
+Delete :: git prune :: Lost commits can no longer be recovered. git gc is usually the better choice.
+@repack Combine loose objects into packs
+Repack all :: git repack -a -d
+@pack-refs Store branches and tags compactly
+All references :: git pack-refs --all
+@prune-packed Remove loose copies of packed objects
+Preview :: git prune-packed -n
+Remove :: git prune-packed
+@commit-graph Speed up history commands
+Write the graph :: git commit-graph write --reachable
+Check it :: git commit-graph verify
+@multi-pack-index Index several packs together
+Write :: git multi-pack-index write
+Check :: git multi-pack-index verify
+
+## Move between systems
+@svn Work with a Subversion repository
+Clone :: git svn clone <url>
+Get new revisions :: git svn rebase
+Send your commits :: git svn dcommit :: This writes to the shared Subversion server.
+@p4 Work with a Perforce repository
+Clone :: git p4 clone <depot path>
+Send your commits :: git p4 submit :: This writes to the shared Perforce server.
+@cvsimport Import a CVS project
+Import a module :: git cvsimport -d <cvs root> <cvs module>
+@cvsexportcommit Send one commit to a CVS checkout
+Export a commit :: git cvsexportcommit -v <commit>
+@cvsserver Let CVS programs read a Git repository
+Start for a CVS client :: git cvsserver pserver
+@archimport Import a GNU Arch project
+Import an archive :: git archimport <arch archive>
+@fast-export Write history as a text stream
+Export everything to a file :: git fast-export --all > <output file>
+@fast-import Read history from a text stream
+Import from a file :: git fast-import < <file>
+
+## Inside Git
+@cat-file Look inside a stored object
+Show its type :: git cat-file -t <object>
+Show its contents :: git cat-file -p <object>
+@hash-object Work out the ID of a file's contents
+Show the ID :: git hash-object <file>
+Store it too :: git hash-object -w <file>
+@ls-files List files Git knows about
+Tracked files :: git ls-files
+Untracked files :: git ls-files --others --exclude-standard
+With staging details :: git ls-files --stage
+@ls-tree List files in a commit
+Everything :: git ls-tree -r <commit>
+@ls-remote List branches and tags on a remote
+By name or address :: git ls-remote <remote>
+@rev-parse Turn a name into a commit ID
+Full ID :: git rev-parse <commit>
+Current branch name :: git rev-parse --abbrev-ref HEAD
+Top folder of the repository :: git rev-parse --show-toplevel
+@rev-list List commit IDs
+Count commits :: git rev-list --count HEAD
+Commits in one branch but not another :: git rev-list <commit>..<other commit>
+@merge-base Find where two branches split
+Common commit :: git merge-base <commit> <other commit>
+@merge-tree Try a merge without touching your files
+Try it :: git merge-tree --write-tree <branch> <other branch>
+@name-rev Find a readable name for a commit
+Name it :: git name-rev <commit>
+@for-each-ref List branches and tags in a chosen format
+Branches, newest first :: git for-each-ref --sort=-committerdate refs/heads
+@for-each-repo Run one command in several repositories
+Using a list in your settings :: git for-each-repo --config=<setting> status
+@show-ref List references with their IDs
+All :: git show-ref
+Branches only :: git show-ref --heads
+@symbolic-ref Read or change what HEAD points to
+Read HEAD :: git symbolic-ref HEAD
+@update-ref Change a reference directly
+Point a branch at a commit :: git update-ref refs/heads/<branch> <commit> :: This moves the branch without the usual checks.
+@update-index Change the staging area directly
+Make a file executable :: git update-index --chmod=+x <file>
+Refresh file details :: git update-index --refresh
+@read-tree Load a commit into the staging area
+Load :: git read-tree <commit> :: This replaces what you have staged.
+@write-tree Save the staging area as a tree object
+Save :: git write-tree
+@commit-tree Make a commit from a tree object
+Make a commit :: git commit-tree <tree> -m "<message>"
+@checkout-index Copy files out of the staging area
+All files, into a folder :: git checkout-index -a --prefix=<folder>/
+@mktree Build a tree from text
+From a listing file :: git mktree < <file>
+@mktag Build a tag object from text
+From a file :: git mktag < <file>
+@diff-files Compare your files with the staging area
+Names and status :: git diff-files --name-status
+@diff-index Compare a commit with your files
+Names and status :: git diff-index --name-status <commit>
+@diff-tree Compare two commits or trees
+Names and status :: git diff-tree -r --name-status <commit> <other commit>
+@merge-file Merge three versions of one file
+Merge into the first file :: git merge-file <file> <base file> <other file>
+@merge-index Run a merge program on conflicted files
+All conflicted files :: git merge-index git-merge-one-file -a
+@merge-one-file Helper used by merge-index
+Run it through merge-index :: git merge-index git-merge-one-file <file>
+@fmt-merge-msg Write the message for a merge
+From the last fetch :: git fmt-merge-msg -F .git/FETCH_HEAD
+@pack-objects Pack chosen objects into a file
+From a list of IDs :: git pack-objects <pack name> < <file>
+@unpack-objects Take objects out of a pack
+From a pack :: git unpack-objects < <pack file>
+@index-pack Build the index for a pack
+Build :: git index-pack <pack file>
+@verify-pack Check a pack
+With details :: git verify-pack -v <index file>
+@show-index Show what a pack index contains
+From an index :: git show-index < <index file>
+@pack-redundant Find packs that are no longer needed
+Find all :: git pack-redundant --i-still-use-this --all :: Git plans to remove this command. Use git gc instead.
+@unpack-file Copy a stored file to a temporary file
+Copy it out :: git unpack-file <object>
+@get-tar-commit-id Read the commit ID from an archive
+From a tar file :: git get-tar-commit-id < <tar file>
+@var Show a value Git uses
+Your identity :: git var GIT_AUTHOR_IDENT
+Your editor :: git var GIT_EDITOR
+@verify-commit Check a commit's signature
+Check :: git verify-commit <commit>
+@verify-tag Check a tag's signature
+Check :: git verify-tag <tag>
+@check-ignore Find out why a file is ignored
+Show the rule :: git check-ignore -v <file>
+@check-attr Show attributes set for a file
+All attributes :: git check-attr -a <file>
+@check-mailmap Show the standard name for a contact
+Look up :: git check-mailmap "<contact>"
+@check-ref-format Check that a branch name is allowed
+Check :: git check-ref-format --branch <branch>
+@column Arrange text in columns
+From a file :: git column --mode=column < <file>
+@stripspace Remove extra blank space from text
+From a file :: git stripspace < <file>
+@credential Ask Git's password helper for a login
+Get a saved login :: git credential fill :: The password is printed on screen. Type protocol=https and host=github.com, then a blank line.
+@credential-cache Keep logins in memory for a short time
+Turn it on :: git config --global credential.helper cache
+Forget them now :: git credential-cache exit
+@credential-store Keep logins in a file
+Turn it on :: git config --global credential.helper store :: Passwords are saved as plain text on this computer.
+@hook Run a hook script yourself
+Run one :: git hook run <hook>
+@daemon Serve repositories on a network
+Serve one folder :: git daemon --base-path=<folder> --export-all :: Anyone who can reach this computer can read these repositories.
+@http-backend Serve repositories through a web server
+Read the guide :: git help http-backend
+@update-server-info Prepare a repository for simple web hosting
+Update :: git update-server-info
+@fetch-pack Receive objects directly from a repository
+Fetch a branch :: git fetch-pack <url> refs/heads/<branch>
+@send-pack Send objects directly to a repository
+Send a branch :: git send-pack <url> <branch>
+@sh-setup Shared code for Git shell scripts
+Read the guide :: git help sh-setup
+@sh-i18n Translation code for Git shell scripts
+Read the guide :: git help sh-i18n
+</script>
+<!-- Option meanings: %command, then "option, other name <value> | meaning". The * block is shared by all commands. -->
+<script type="text/plain" id="options">
+%*
+-h | Shows short help for this command instead of running it.
+--help | Opens the full guide for this command instead of running it.
+-v, --verbose | Shows more detail.
+-q, --quiet | Shows less output.
+-n, --dry-run | Shows what would happen without doing it.
+-f, --force | Goes ahead even where Git would normally stop you.
+--abort | Stops the operation and goes back to how things were before it started.
+--continue | Carries on after you have fixed and staged the conflicts.
+--skip | Leaves out the commit that is causing trouble and carries on.
+--no-edit | Uses the ready-made message without opening the editor.
+--stat | Shows a summary of changed files instead of every line.
+-p, --patch | Shows the line-by-line changes.
+--name-only | Shows only the names of changed files.
+--name-status | Shows file names with a letter: A added, M modified, D deleted.
+--oneline | Shows each commit on one line.
+--all | Includes everything, not only the current branch.
+--global | Applies to every repository for your user on this computer.
+--local | Applies to this repository only.
+--no-verify | Skips the hook scripts that would normally check your work.
+%git
+-C <folder> | Runs Git as if you had started in this folder.
+-c <setting> | Uses this setting for this one command only.
+--version | Shows which version of Git is installed.
+--no-pager | Prints everything at once instead of page by page.
+%init
+-b, --initial-branch <branch> | Names the first branch.
+--bare | Creates a repository with no working files, for use as a shared remote.
+%clone
+-b, --branch <branch> | Checks out this branch or tag after copying.
+--single-branch | Downloads the history of one branch only.
+--depth <number> | Downloads only this many recent commits, so it is faster.
+--recurse-submodules | Also downloads the repositories nested inside this one.
+--bare | Copies the history without working files.
+%config
+--list, -l | Lists all settings.
+--show-origin | Shows which file each setting comes from.
+--get | Reads one setting.
+--unset | Removes one setting.
+--system | Applies to every user on this computer.
+-e, --edit | Opens the settings file in your editor.
+%help
+-a, --all | Lists every command.
+%version
+--build-options | Adds details of how Git was built.
+%status
+-s, --short | Shows one short line per file.
+-b, --branch | Shows the branch name as well.
+--ignored | Lists ignored files too.
+%add
+-A, --all | Stages every change: new, edited and deleted files.
+-p, --patch | Asks about each part of a file, so you can stage only some of it.
+-u, --update | Stages changes to files Git already tracks, and leaves out new files.
+-f, --force | Adds a file even if it is ignored.
+%commit
+-m, --message <message> | Sets the commit message, so the editor does not open.
+-a, --all | Stages every changed file that Git already tracks. New files are left out.
+--amend | Replaces the last commit instead of adding a new one.
+--allow-empty | Allows a commit with no changes in it.
+-v, --verbose | Shows the changes inside the message editor.
+-s, --signoff | Adds a "Signed-off-by" line with your name.
+-S, --gpg-sign | Signs the commit with your key.
+%diff
+--staged, --cached | Compares the staging area with the last commit.
+-w, --ignore-all-space | Ignores changes in spaces.
+--word-diff | Marks changed words instead of whole lines.
+%rm
+--cached | Removes the file from Git but leaves it on your disk.
+-r | Removes a folder and everything in it.
+%stash
+-m, --message <message> | Adds a note so you can recognise this work later.
+-u, --include-untracked | Includes new files that Git does not track yet.
+%branch
+-a, --all | Lists local and remote branches.
+-r, --remotes | Lists remote branches only.
+-m, --move | Renames a branch. With one name, it renames the current branch.
+-d, --delete | Deletes a branch, but only if its work is already merged.
+-D | Deletes a branch even if its work is not merged.
+-u, --set-upstream-to <remote branch> | Links the current branch to this remote branch, so push and pull know where to go.
+-v, --verbose | Shows the last commit on each branch. Use -vv to show the linked remote branch too.
+--merged | Lists only branches already merged into the current one.
+%switch
+-c, --create <branch> | Creates this branch first, then moves to it.
+-d, --detach | Looks at the commit directly, without being on a branch.
+- | Goes back to the branch you were on before.
+%checkout
+-b <branch> | Creates this branch first, then moves to it.
+- | Goes back to the branch you were on before.
+%merge
+--no-ff | Always creates a merge commit, so the history shows that a branch was joined.
+--ff-only | Merges only if the branch can simply move forward.
+--squash | Combines all the branch's changes into one staged set, without committing.
+-m <message> | Sets the merge commit's message.
+%rebase
+-i, --interactive | Opens a list of your commits so you can edit, join, reorder or drop them.
+--onto <commit> | Chooses the new starting point for the commits.
+--autostash | Sets unfinished work aside first and brings it back after.
+%cherry-pick
+-n, --no-commit | Applies the changes without making a commit.
+-x | Adds a line to the message saying where the commit came from.
+%tag
+-a, --annotate | Makes a full tag with your name, the date and a message.
+-m, --message <message> | Sets the tag's message.
+-d, --delete | Deletes the tag from this computer.
+-l, --list | Lists tags.
+%mergetool
+--tool-help | Lists the visual tools Git can use.
+%difftool
+--tool-help | Lists the visual tools Git can use.
+%remote
+-v, --verbose | Shows the address next to each name.
+%push
+-u, --set-upstream | Remembers this link, so next time you can type only git push.
+--tags | Sends all your tags.
+-d, --delete | Deletes the branch or tag on the remote.
+--force-with-lease | Replaces the remote history, but stops if someone else has pushed since you last fetched.
+-f, --force | Replaces the remote history without checking for other people's commits.
+--all | Sends every local branch.
+%pull
+-r, --rebase | Puts your commits on top of the new ones instead of making a merge commit.
+--ff-only | Updates only if no merge is needed.
+--no-rebase | Merges, even if your settings say to rebase.
+%fetch
+--all | Fetches from every remote.
+-p, --prune | Forgets remote branches that no longer exist.
+--tags | Fetches all tags as well.
+%submodule
+--init | Sets up submodules that have not been used here yet.
+--recursive | Includes submodules inside submodules.
+--remote | Uses the latest commit from each submodule's remote branch.
+%bundle
+--all | Includes every branch and tag.
+%archive
+--format <format> | Chooses the file type, such as zip or tar.
+-o, --output <output file> | Names the file to create.
+%log
+--graph | Draws lines showing how branches split and join.
+--all | Shows commits from every branch and tag.
+-n, --max-count <number> | Limits how many commits are shown.
+--author <name> | Shows only commits by this person.
+--grep <text> | Shows only commits whose message contains this text.
+--follow | Keeps following the file's history across renames.
+--since, --after <date> | Shows only commits made after this date.
+--until, --before <date> | Shows only commits made before this date.
+--decorate | Shows branch and tag names next to commits.
+-S <text> | Shows commits that added or removed this text.
+%blame
+-L <lines> | Shows only these lines, written as first,last.
+%grep
+-n, --line-number | Shows the line number of each match.
+-i, --ignore-case | Treats upper and lower case as the same.
+%shortlog
+-s, --summary | Shows only the number of commits per person.
+-n, --numbered | Puts the people with most commits first.
+%describe
+--tags | Uses any tag, not only full annotated ones.
+--always | Falls back to the short commit ID if there is no tag.
+%notes
+-m <message> | Sets the note's text.
+%instaweb
+--stop | Stops the web server.
+%restore
+-S, --staged | Works on the staging area, so the file is unstaged and your edits stay.
+-W, --worktree | Works on the files in your folder.
+-s, --source <commit> | Takes the file from this commit.
+%revert
+-n, --no-commit | Applies the undo without making a commit.
+%reset
+--soft | Moves the branch only. The undone changes stay staged.
+--mixed | Moves the branch and clears the staging area. Your files stay as they are.
+--hard | Moves the branch, clears the staging area and overwrites your files.
+%clean
+-n, --dry-run | Lists what would be deleted without deleting it.
+-f, --force | Really deletes the files. Git refuses to clean without it.
+-d | Includes untracked folders.
+-x | Also deletes ignored files, such as build output and local settings.
+%replace
+-l, --list | Lists substitutions.
+%filter-branch
+--index-filter <command> | Runs this command on the staging area of every commit.
+%fsck
+--full | Checks packed objects as well as loose ones.
+--lost-found | Saves lost objects in a folder inside .git so you can look at them.
+%apply
+--check | Tests whether the patch fits, without applying it.
+%send-email
+--to <email> | Sets who receives the email.
+%imap-send
+%quiltimport
+--patches <folder> | Says where the patches are.
+%mailsplit
+-o <folder> | Says where to put the split messages.
+%patch-id
+--stable | Gives the same ID even if the files appear in a different order.
+%interpret-trailers
+--trailer <text> | Adds this line at the end of the message.
+%gc
+--auto | Cleans up only if there is enough to do.
+%count-objects
+-v, --verbose | Shows more detail.
+-H, --human-readable | Shows sizes in KB, MB or GB.
+%repack
+-a | Puts everything into one pack.
+-d | Removes the old packs afterwards.
+%pack-refs
+--all | Includes branches as well as tags.
+%commit-graph
+--reachable | Includes every commit that a branch or tag leads to.
+%svn
+%cvsimport
+-d <cvs root> | Says where the CVS repository is.
+%fast-export
+--all | Exports every branch and tag.
+%cat-file
+-t | Shows the object's type.
+-p | Shows the object's contents in readable form.
+-s | Shows the object's size.
+%hash-object
+-w | Stores the object in the repository as well.
+%ls-files
+-o, --others | Shows files Git does not track.
+--exclude-standard | Leaves out files that are ignored.
+-s, --stage | Shows the permission, object ID and stage of each file.
+%ls-tree
+-r | Goes into folders.
+%rev-parse
+--abbrev-ref | Shows a short name instead of an ID.
+--show-toplevel | Shows the top folder of the repository.
+--short | Shows a shortened ID.
+%rev-list
+--count | Shows how many commits there are instead of listing them.
+%merge-tree
+--write-tree | Does a full trial merge and stores the resulting tree.
+%for-each-ref
+--sort <field> | Chooses the order. A minus sign puts the highest or newest first.
+%for-each-repo
+--config <setting> | Names the setting that holds the list of repositories.
+%show-ref
+--heads | Shows branches only.
+%update-index
+--chmod <+x or -x> | Changes whether the file can be run as a program.
+--refresh | Checks again which files have really changed.
+%commit-tree
+-m <message> | Sets the commit message.
+-p <commit> | Sets the parent commit.
+%checkout-index
+-a, --all | Copies every file.
+--prefix <folder> | Puts this in front of every file name.
+%diff-tree
+-r | Goes into folders.
+%merge-index
+-a | Runs on every file that needs merging.
+%fmt-merge-msg
+-F, --file <file> | Reads the list of merged branches from this file.
+%pack-redundant
+--all | Checks every pack.
+--i-still-use-this | Confirms that you want to run a command Git plans to remove.
+%check-ignore
+-v, --verbose | Shows which rule matches and which file it is in.
+%check-attr
+-a, --all | Shows every attribute.
+%check-ref-format
+--branch <branch> | Checks this as a branch name.
+%column
+--mode <layout> | Chooses the layout.
+%daemon
+--base-path <folder> | Shares repositories under this folder.
+--export-all | Shares every repository, even if it is not marked for sharing.
+</script>
+<!-- Steps: =command options, one step per line, then "? command" to check the result. The most exact match is used. -->
+<script type="text/plain" id="steps">
+=init
+Git creates a hidden folder named .git. This holds all history and settings.
+It sets up a first branch with no commits yet.
+Your existing files are not changed or added. You choose them with git add.
+? git status
+=clone
+Git contacts the address and checks that you have access.
+It downloads the commits, branches and tags into a new folder.
+It saves the address under the name origin.
+It checks out the default branch, or the one you named, so the files appear in the folder.
+? git remote -v
+=config
+Git finds the settings file: your user file with --global, otherwise this repository's own file.
+It reads or changes the setting you named.
+? git config --list --show-origin
+=status
+Git compares your files with the staging area.
+It compares the staging area with the last commit.
+It lists staged changes, unstaged changes and files it does not track. Nothing is changed.
+=add
+Git reads the files you chose.
+It stores a snapshot of their current contents.
+It lists that snapshot in the staging area, ready for the next commit.
+If you edit a file again, you must add it again.
+? git status
+=commit
+Git takes the snapshot in the staging area.
+It adds your name, the time, the message and a link to the previous commit.
+It stores this as a new commit with its own ID.
+It moves the current branch forward to the new commit. Nothing is sent to the remote yet.
+? git log --oneline -n 3
+=commit -a
+Git stages every changed or deleted file that it already tracks. New files are left out.
+It takes that snapshot and adds your name, the time, the message and a link to the previous commit.
+It stores this as a new commit and moves the current branch to it.
+Nothing is sent to the remote yet.
+? git log --oneline -n 3
+=commit --amend
+Git takes the contents of the last commit and adds anything you have staged.
+It makes a new commit with the new or kept message.
+The branch now points to the new commit instead of the old one, so the commit ID changes.
+? git log --oneline -n 3
+=diff
+Git compares your files with the staging area, unless you name commits to compare.
+It prints the differences. Lines with + were added and lines with - were removed.
+Nothing is changed.
+=diff --staged
+Git compares the staging area with the last commit.
+It prints exactly what the next commit will contain. Nothing is changed.
+=mv
+Git moves or renames the file on your disk.
+It stages the change for the next commit.
+? git status
+=rm
+Git deletes the file from your folder.
+It stages the deletion for the next commit. Older commits still contain the file.
+? git status
+=rm --cached
+Git removes the file from the staging area, so the next commit no longer includes it.
+The file stays in your folder. Add it to .gitignore if it should stay untracked.
+? git status
+=stash >w,l
+Git saves your staged and unstaged changes to tracked files in a separate list.
+It returns your files to the last commit.
+You can now switch branches, and bring the work back later.
+? git stash list
+=stash pop >l,w
+Git takes the newest set of stashed changes and applies it to your files.
+If that works, it removes the set from the list. If there is a conflict, the set is kept.
+? git status
+=stash apply >l,w
+Git applies the stashed changes to your files.
+It keeps the set in the list, so you can use it again.
+? git status
+=stash list >-
+Git prints each set of stashed changes. The newest is stash@{0}. Nothing is changed.
+=stash show >-
+Git prints what the stashed set contains. Nothing is changed.
+=stash drop >-
+Git deletes one stashed set from the list. Your current files are not changed.
+? git stash list
+=stash clear >-
+Git deletes every stashed set. Your current files are not changed.
+=branch
+Git reads the list of branches. A branch is a name that points to a commit.
+With no name given, it prints the list. The current branch has a star.
+With a name, it creates a branch at the current commit. You stay on your present branch.
+? git branch
+=branch -m
+Git changes the branch's name. Its commits stay the same.
+A branch already on the remote keeps its old name until you push the new one.
+? git branch
+=branch -d
+Git checks that the branch's work is already merged. If it is not, Git stops.
+It removes the branch name. The merged commits remain in your history.
+? git branch
+=branch -D
+Git removes the branch name without checking whether its work is merged.
+Commits found only on that branch become hard to reach. For a while, git reflog can help you find them.
+? git branch
+=branch -u
+Git records which remote branch belongs to your current branch.
+After this, git push and git pull know where to go.
+? git branch -vv
+=branch -a
+Git prints your local branches and the remote branches it knows about. Nothing is changed.
+=switch
+Git checks that your unfinished changes will not be overwritten. If they would be, it stops.
+It updates the files in your folder to match the branch.
+It marks that branch as the current one, so new commits go there.
+? git status
+=switch -c >-
+Git creates a new branch at your current commit.
+It moves you to the new branch. Your files and unfinished changes stay as they are.
+? git branch
+=checkout
+Git checks that your unfinished changes will not be overwritten. If they would be, it stops.
+It updates the files in your folder to match the branch or commit.
+New commits now go to that branch. The newer command for this is git switch.
+? git status
+=checkout -b >-
+Git creates a new branch at your current commit.
+It moves you to the new branch. Your files stay as they are. The newer form is git switch -c.
+? git branch
+=checkout -- >s,w
+Git takes the staged version of the file. If nothing is staged, this is the same as the last commit.
+It overwrites the file in your folder. The newer command for this is git restore.
+? git status
+=merge
+Git finds the last commit that both branches share.
+If your branch has nothing new, Git simply moves it forward.
+Otherwise it combines the changes from both sides and makes a merge commit.
+If both sides changed the same lines, it stops and asks you to fix the conflict.
+? git log --oneline --graph -n 10
+=merge --squash
+Git combines all the changes from the other branch.
+It puts them in your files and the staging area, but makes no commit.
+You commit them yourself as one commit.
+? git status
+=merge --abort
+Git cancels the merge that is in progress.
+It tries to return your files to how they were before the merge.
+? git status
+=merge --continue
+Git checks that all conflicts are fixed and staged.
+It finishes the merge by making the merge commit.
+? git log --oneline --graph -n 10
+=rebase
+Git finds your commits that the other branch does not have.
+It sets them aside and moves your branch to the end of the other branch.
+It applies your commits again, one by one. Each one gets a new ID.
+If a commit conflicts, it stops so you can fix it and run git rebase --continue.
+? git log --oneline --graph -n 10
+=rebase -i
+Git opens an editor with a list of your recent commits.
+You change the word beside each one, such as pick, reword, squash or drop, then save and close.
+Git rebuilds the commits in that order. Changed commits get new IDs.
+? git log --oneline -n 10
+=rebase --abort
+Git cancels the rebase and returns your branch to where it started.
+? git status
+=rebase --continue
+Git takes the conflict fixes you have staged and records that commit.
+It carries on with the remaining commits.
+? git status
+=rebase --skip
+Git leaves out the commit that is conflicting.
+It carries on with the remaining commits.
+? git status
+=cherry-pick
+Git works out what the chosen commit changed.
+It applies those changes to your current branch.
+It makes a new commit with the same message and a new ID, unless you asked it not to commit.
+? git log --oneline -n 3
+=cherry-pick --abort
+Git cancels the cherry-pick and returns to where you started.
+? git status
+=cherry-pick --continue
+Git records the commit with your conflict fixes and carries on.
+? git status
+=tag
+With no name, Git lists the tags.
+With a name, it attaches that tag to the current commit, or to the commit you name.
+The tag stays on your computer until you push it.
+? git tag
+=tag -d
+Git removes the tag from this computer. The commit stays.
+A copy on the remote is not removed.
+? git tag
+=remote
+Git prints the saved links to other repositories. Nothing is changed.
+=remote add
+Git saves the address under a short name.
+It does not connect or download anything yet.
+? git remote -v
+=remote remove
+Git forgets the address and the remote branches it knew from there.
+The remote repository itself is not changed.
+? git remote -v
+=remote set-url
+Git replaces the saved address. Your commits and branches are not changed.
+? git remote -v
+=remote rename
+Git changes the short name and updates the branches linked to it.
+? git remote -v
+=push
+Git connects to the remote and compares it with your branch.
+It sends the commits the remote does not have.
+It moves the remote branch forward to match yours.
+If the remote has commits you do not have, it refuses. Run git pull first.
+? git status
+=push --force
+Git sends your commits to the remote.
+It makes the remote branch match yours, even if that drops commits already there.
+It does not check whether someone else has pushed.
+? git status
+=push --force-with-lease
+Git checks that the remote branch is where you last saw it. If it has moved, Git stops.
+It makes the remote branch match yours, which can drop older versions of commits.
+? git status
+=push --delete >-
+Git connects to the remote and removes the branch or tag there.
+Your local branch is not deleted.
+? git branch -a
+=pull
+Git downloads new commits from the remote.
+It joins them into your current branch, by merging unless your settings or options say otherwise.
+It updates the files in your folder.
+If both sides changed the same lines, it stops and asks you to fix the conflict.
+? git log --oneline -n 5
+=pull --rebase
+Git downloads new commits from the remote.
+It sets your own commits aside and moves your branch to the new remote position.
+It applies your commits again on top. They get new IDs.
+? git log --oneline -n 5
+=fetch
+Git connects to the remote and downloads commits you do not have.
+It updates its record of the remote branches, such as origin/main.
+Your own branches and files are not changed. Use git merge or git pull to bring the work in.
+? git log --oneline HEAD..@{u}
+=log
+Git starts at your current commit, or at the one you name.
+It follows the links back through older commits.
+It prints those that match your options, newest first. Nothing is changed.
+=show
+Git finds the commit, tag or file you named. With no name, it uses the last commit.
+It prints its details and changes. Nothing is changed.
+=blame
+Git goes through the history of the file.
+For each line, it prints the commit, person and date that last changed it. Nothing is changed.
+=grep
+Git searches the tracked files, or the older version you name.
+It prints every line that matches. Nothing is changed.
+=bisect start
+Git enters bug-search mode.
+You then mark one broken commit with git bisect bad and one working commit with git bisect good.
+=bisect bad
+Git records that this version has the bug.
+Once it also knows a good version, it checks out a commit halfway between for you to test.
+=bisect good
+Git records that this version works.
+Once it also knows a bad version, it checks out a commit halfway between for you to test.
+=bisect reset
+Git ends the search and returns you to the branch you started from.
+? git status
+=reflog
+Git prints every place HEAD has recently been, including commits no branch points to now.
+You can use an ID from this list to get lost work back. Nothing is changed.
+=restore >s,w
+Git takes the staged version of the file. If nothing is staged, this is the same as the last commit.
+It overwrites the file in your folder with it.
+? git status
+=restore --staged >l,s
+Git takes the file's version from the last commit.
+It puts that version in the staging area, so your change is no longer staged.
+Your edits stay in your folder.
+? git status
+=restore --source >l,w
+Git finds the file as it was in the commit you named.
+It overwrites the file in your folder with that version.
+? git diff
+=revert
+Git works out what the chosen commit changed.
+It applies the opposite changes to your files.
+It records them as a new commit. The old commit stays in history, so this is safe on shared branches.
+? git log --oneline -n 3
+=revert --abort
+Git cancels the revert and returns to where you started.
+? git status
+=reset
+Git moves the current branch to the commit you name. With no commit, the branch stays where it is.
+It clears the staging area to match that commit.
+Your files are not changed, so your edits appear as unstaged.
+? git status
+=reset -- >l,s
+Git takes the file's version from the last commit.
+It puts that version in the staging area, so your change is no longer staged.
+Your edits stay in your folder.
+? git status
+=reset --soft
+Git moves the current branch to the commit you name.
+It leaves the staging area and your files alone, so the undone changes are staged and ready to commit again.
+? git status
+=reset --hard >l,w
+Git moves the current branch to the commit you name. With no commit, the branch stays where it is.
+It clears the staging area to match that commit.
+It overwrites your tracked files to match too. Unsaved work in them is gone.
+? git status
+=clean
+Git looks for files it does not track.
+It deletes them from your folder. Ignored files are kept unless you use -x.
+? git status
+=clean -n
+Git looks for files it does not track.
+It lists the ones it would delete. Nothing is deleted.
+=worktree add
+Git creates the new folder.
+It checks out the branch there, sharing the same history as this repository.
+? git worktree list
+=submodule add
+Git downloads the other repository into the folder you name.
+It records its address in a file named .gitmodules and stages the change.
+? git submodule status
+=submodule update
+Git reads which commit each submodule should be on.
+It downloads what is missing and checks out that commit in each submodule folder.
+? git submodule status
+=gc
+Git packs loose objects together to save space.
+It removes old objects that nothing refers to any more. Your files and branches are not changed.
+? git count-objects -vH
+=help
+Git opens the guide you asked for, in the terminal or in your web browser.
+Nothing in your repository is changed. In the terminal, press q to leave the guide.
+=remote show
+Git connects to the remote.
+It prints the address, the branches there, and how they are linked to yours. Nothing is changed.
+=stash branch
+Git creates a new branch at the commit where you stashed the work, and moves you to it.
+It applies the stashed changes there. If that works, it removes them from the list.
+? git status
+=restore --staged --worktree >l,w
+Git takes the file's version from the last commit.
+It puts that version in the staging area and in your folder, so the change is gone from both.
+? git status
+=push :delete >-
+Git connects to the remote and removes the branch or tag there.
+Your local branch is not deleted.
+? git branch -a
+</script>
 <script>
+/* ==================== Shared helpers ==================== */
+const $ = id => document.getElementById(id);
+// Create an element. Text is added as text, so nothing typed can run as HTML.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+// Details typed in the guide, also used by the command builder.
+const details = {};
+const slug = s => s.trim().replace(/\s+/g, "-").replace(/[^\w.-]/g, "");
+
+async function copy(text, button) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    // Older browsers, or no permission to use the clipboard.
+    const area = el("textarea", { value: text });
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    if (!ok) { button.textContent = "Select it"; return false; }
+  }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 1500);
+  return true;
+}
+
+// Every place in the app has an address: #tab/detail, such as #build/commit.
+function openView(view, detail) {
+  const hash = "#" + view + "/" + encodeURIComponent(detail);
+  if (location.hash === hash) route(); else location.hash = hash;
+}
+
+/* ==================== Git to GitHub ==================== */
+const showStep = (() => {
+const DEFAULTS = { name: "Asha Patil", email: "asha@example.com", user: "asha-patil", repo: "my-first-repo" };
+const typed = details;
+const FIRST = "Add README", SECOND = "Describe the project";
+
+// Each step: text, commands, expected output, and what the board shows afterwards.
+// Board items: [id, title, note, style, id of the item it moves from]
+const STEPS = [
+  { part: "Get ready", title: "Check that Git is installed",
+    text: "Open a terminal. On Windows, install Git from git-scm.com first, then open Git Bash. On Mac, open Terminal.",
+    run: ["git --version"], out: "git version 2.43.0", move: "Nothing exists yet. The next steps fill these four places.",
+    note: "Your version number may be different. Use 2.28 or newer for this guide.",
+    trouble: [["git: command not found", "Git is not installed, or the terminal was open while you installed it. Install Git, then open a new terminal."]],
+    board: {} },
+  { part: "Get ready", title: "Tell Git who you are",
+    text: "Git writes this name and email into every commit. You do this once on each computer. In a public repository, anyone can see them.",
+    run: ['git config --global user.name "{name}"', 'git config --global user.email "{email}"', "git config --global user.name"],
+    out: "{name}", move: "This changes only your Git settings.",
+    note: "The first two commands print nothing when they work. The last one shows your saved name.",
+    trouble: [["You want to keep your email private", "GitHub can give you a private address. Look in your GitHub settings, under Emails."]],
+    board: {} },
+  { part: "Save the project on your computer", title: "Create a project folder",
+    text: "Make a new folder and move into it. Run every later command from inside this folder.",
+    run: ["mkdir {repo}", "cd {repo}"], out: "", move: "Your folder now exists. It is empty.",
+    trouble: [["File exists", "You already have a folder with that name. Choose another project name above."]],
+    live: "folder", board: { folder: [] } },
+  { part: "Save the project on your computer", title: "Turn the folder into a Git repository",
+    text: "Git adds a hidden folder named .git to keep the history. The first branch is named main.",
+    run: ["git init -b main"], out: "Initialized empty Git repository in .../{repo}/.git/",
+    move: "The staging area and local repository are ready. Both are empty.",
+    trouble: [["error: unknown switch `b'", "Your Git is older than 2.28. Run git init, and after your first commit run git branch -M main."]],
+    live: "staging local", board: { folder: [], staging: [], local: [] } },
+  { part: "Save the project on your computer", title: "Create a file and check the status",
+    text: "Add a README file. It is the first thing people see on your GitHub page. Then ask Git what it sees.",
+    run: ['echo "# {repo}" > README.md', "git status"],
+    out: "On branch main\n\nNo commits yet\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tREADME.md\n\nnothing added to commit but untracked files present (use \"git add\" to track)",
+    move: "README.md is in your folder. Git can see it but is not tracking it yet.",
+    live: "folder", board: { folder: [["f", "README.md", "Not tracked", "new"]], staging: [], local: [] } },
+  { part: "Save the project on your computer", title: "Stage the file",
+    text: "Choose what goes into the next commit. The dot means everything in this folder.",
+    run: ["git add .", "git status"],
+    out: "On branch main\n\nNo commits yet\n\nChanges to be committed:\n  (use \"git rm --cached <file>...\" to unstage)\n\tnew file:   README.md",
+    move: "A copy of README.md goes from your folder to the staging area.",
+    trouble: [["A file you did not want is listed", "Take it out with git rm --cached and the file name. Never commit passwords or API keys."]],
+    live: "staging", board: { folder: [["f", "README.md", "Staged", "staged"]], staging: [["s", "README.md", "Ready to commit", "staged", "f"]], local: [] } },
+  { part: "Save the project on your computer", title: "Commit the file",
+    text: "Save the staged files as one commit, with a message that says what changed.",
+    run: ['git commit -m "' + FIRST + '"'],
+    out: "[main (root-commit) 6b515c4] " + FIRST + "\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md",
+    move: "The staged file becomes a commit in your local repository. The staging area is clear again.",
+    note: "Your commit ID will be different from 6b515c4.",
+    trouble: [["Please tell me who you are", "Go back to step 2 and set your name and email."], ["nothing to commit", "Run git add . first."]],
+    live: "local", board: { folder: [["f", "README.md", "Saved", "saved"]], staging: [], local: [["c1", "6b515c4", FIRST, "commit", "s"]] } },
+  { part: "Send it to GitHub", title: "Create an empty repository on GitHub",
+    text: "This step happens on the GitHub website.",
+    list: ["Sign in at github.com. Create an account first if you do not have one.", "Select the + button at the top, then New repository.", "Enter {repo} as the repository name.", "Choose Public or Private.", "Leave README, .gitignore and license switched off, so the repository starts empty.", "Select Create repository."],
+    run: [], out: "", move: "GitHub now has an empty repository. Your computer does not know about it yet.",
+    live: "github", board: { folder: [["f", "README.md", "Saved", "saved"]], staging: [], local: [["c1", "6b515c4", FIRST, "commit"]], github: [] } },
+  { part: "Send it to GitHub", title: "Connect your folder to GitHub",
+    text: "Save the GitHub address under the short name origin. Then list the saved links to check it.",
+    run: ["git remote add origin https://github.com/{user}/{repo}.git", "git remote -v"],
+    out: "origin\thttps://github.com/{user}/{repo}.git (fetch)\norigin\thttps://github.com/{user}/{repo}.git (push)",
+    move: "The two repositories are linked. Nothing has been sent yet.",
+    trouble: [["remote origin already exists", "Correct the address with git remote set-url origin, followed by the right address."]],
+    live: "local github", board: { folder: [["f", "README.md", "Saved", "saved"]], staging: [], local: [["c1", "6b515c4", FIRST, "commit"]], github: [] } },
+  { part: "Send it to GitHub", title: "Push your commit",
+    text: "Send your main branch to GitHub. The -u option remembers the link, so next time git push is enough.",
+    run: ["git push -u origin main"],
+    out: "To https://github.com/{user}/{repo}.git\n * [new branch]      main -> main\nbranch 'main' set up to track 'origin/main'.",
+    move: "A copy of your commit goes from your computer to GitHub.",
+    note: "Git also prints a few progress lines. The first time, a browser window may open and ask you to sign in to GitHub.",
+    trouble: [["It asks for a password and refuses it", "GitHub does not accept your account password here. Sign in through the browser window, or create a personal access token in your GitHub developer settings and paste it as the password. Never share the token or put it in a file you commit."],
+      ["Repository not found", "Check the username and project name in the address from step 9."],
+      ["rejected (fetch first)", "The GitHub repository was not empty. Run git pull origin main --rebase, then push again."]],
+    live: "github", board: { folder: [["f", "README.md", "Saved", "saved"]], staging: [], local: [["c1", "6b515c4", FIRST, "commit"]], github: [["g1", "6b515c4", FIRST, "commit", "c1"]] } },
+  { part: "Send it to GitHub", title: "See it on GitHub",
+    text: "Open this address in your browser. Refresh the page if it was already open. You should see README.md and your commit message.",
+    run: ["https://github.com/{user}/{repo}"], plain: true, out: "", move: "Your computer and GitHub hold the same commit.",
+    trouble: [["Page not found", "If the repository is private, sign in first. Otherwise check the username and project name."]],
+    live: "github", board: { folder: [["f", "README.md", "Saved", "saved"]], staging: [], local: [["c1", "6b515c4", FIRST, "commit"]], github: [["g1", "6b515c4", FIRST, "commit"]] } },
+  { part: "Your everyday routine", title: "Change a file",
+    text: "From now on you repeat a short routine: change, add, commit, push. Start by adding a line to the README.",
+    run: ['echo "My first project" >> README.md', "git status"],
+    out: "On branch main\nYour branch is up to date with 'origin/main'.\n\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   README.md\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")",
+    move: "README.md in your folder is now newer than the last commit.",
+    live: "folder", board: { folder: [["f", "README.md", "Changed", "new"]], staging: [], local: [["c1", "6b515c4", FIRST, "commit"]], github: [["g1", "6b515c4", FIRST, "commit"]] } },
+  { part: "Your everyday routine", title: "Stage and commit the change",
+    text: "Stage the change, then save it with a clear message.",
+    run: ["git add .", 'git commit -m "' + SECOND + '"'],
+    out: "[main 47625a9] " + SECOND + "\n 1 file changed, 1 insertion(+)",
+    move: "The change becomes a second commit on your computer. GitHub is now one commit behind.",
+    live: "local", board: { folder: [["f", "README.md", "Saved", "saved"]], staging: [], local: [["c2", "47625a9", SECOND, "commit", "f"], ["c1", "6b515c4", FIRST, "commit"]], github: [["g1", "6b515c4", FIRST, "commit"]] } },
+  { part: "Your everyday routine", title: "Push the change",
+    text: "Send the new commit. Git remembers where to send it.",
+    run: ["git push"], out: "To https://github.com/{user}/{repo}.git\n   6b515c4..47625a9  main -> main",
+    move: "Only the new commit is sent. GitHub is up to date.",
+    trouble: [["rejected (fetch first)", "Someone else, or you on another computer, pushed first. Run git pull, then git push again."]],
+    live: "github", board: { folder: [["f", "README.md", "Saved", "saved"]], staging: [], local: [["c2", "47625a9", SECOND, "commit"], ["c1", "6b515c4", FIRST, "commit"]], github: [["g2", "47625a9", SECOND, "commit", "c2"], ["g1", "6b515c4", FIRST, "commit"]] } },
+  { part: "Your everyday routine", title: "Get new work before you start",
+    text: "Suppose a teammate has pushed a new file, app.js. Pull at the start of each session to bring such work to your computer.",
+    run: ["git pull"], out: "Updating 47625a9..c3d9e10\nFast-forward\n app.js | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 app.js",
+    move: "The new commit comes from GitHub into your local repository, and the file appears in your folder.",
+    note: "If there is nothing new, Git says: Already up to date.",
+    trouble: [["CONFLICT", "You and a teammate changed the same lines. Open the file, keep the right text, delete the marker lines, then run git add . and git commit."]],
+    live: "folder local", board: { folder: [["f2", "app.js", "Saved", "saved", "g3"], ["f", "README.md", "Saved", "saved"]], staging: [], local: [["c3", "c3d9e10", "Add app.js", "commit", "g3"], ["c2", "47625a9", SECOND, "commit"], ["c1", "6b515c4", FIRST, "commit"]], github: [["g3", "c3d9e10", "Add app.js", "commit"], ["g2", "47625a9", SECOND, "commit"], ["g1", "6b515c4", FIRST, "commit"]] } }
+];
+const PLACES = { folder: ["Your folder", "Files you edit"], staging: ["Staging area", "Chosen for the next commit"], local: ["Local repository", "Commits on your computer"], github: ["GitHub", "Commits online"] };
+
+// Put the typed details into a command. Quoted text is made safe for Bash.
+function fill(text, inCommand) {
+  return text.replace(/\{(\w+)\}/g, (_, key) => {
+    const value = (typed[key] || "").trim();
+    if (key === "user" || key === "repo") return slug(value) || DEFAULTS[key];
+    return value ? (inCommand ? value.replace(/[\\"$`]/g, "\\$&") : value) : DEFAULTS[key];
+  });
+}
+
+let now = 0;
+
+function drawBoard(animate) {
+  const step = STEPS[now];
+  // Remember where everything was, so moved items can travel from there.
+  const before = {};
+  for (const chip of $("board").querySelectorAll(".chip")) before[chip.dataset.id] = chip.getBoundingClientRect();
+  $("board").replaceChildren(...Object.entries(PLACES).map(([key, [name, note]]) => {
+    const items = step.board[key];
+    const live = (step.live || "").split(" ").includes(key);
+    return el("div", { className: "place" + (items ? "" : " off") + (live ? " live" : "") },
+      el("h3", { textContent: name }), el("p", { textContent: items ? note : "Not created yet" }),
+      ...(items || []).map(([id, title, text, style, from]) => {
+        const chip = el("div", { className: "chip " + style }, el("b", { textContent: title }), text);
+        chip.dataset.id = id;
+        if (from) chip.dataset.from = from;
+        return chip;
+      }));
+  }));
+  if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const chip of $("board").querySelectorAll(".chip")) {
+    if (before[chip.dataset.id] || !chip.dataset.from) continue;
+    const source = before[chip.dataset.from] || $("board").querySelector('[data-id="' + chip.dataset.from + '"]')?.getBoundingClientRect();
+    if (!source) continue;
+    const target = chip.getBoundingClientRect();
+    chip.style.zIndex = 2;
+    chip.animate([
+      { transform: "translate(" + (source.left - target.left) + "px," + (source.top - target.top) + "px)" },
+      { transform: "none" }
+    ], { duration: 900, easing: "cubic-bezier(.4,0,.2,1)" });
+  }
+}
+
+function drawStep() {
+  const step = STEPS[now];
+  const nodes = [el("h2", { textContent: (now + 1) + ". " + step.title, tabIndex: -1 }), el("p", { textContent: step.text })];
+  if (step.list) nodes.push(el("ol", {}, ...step.list.map(t => el("li", { textContent: fill(t) }))));
+  if (step.run.length) nodes.push(el("h3", { textContent: step.plain ? "Open this" : step.run.length > 1 ? "Run these, one at a time" : "Run this" }));
+  for (const line of step.run) {
+    const text = fill(line, true);
+    const button = el("button", { type: "button", textContent: "Copy" });
+    button.setAttribute("aria-label", "Copy: " + text);
+    button.onclick = () => copy(text, button);
+    nodes.push(el("div", { className: "cmd" }, el("code", { textContent: text }), button));
+    if (text.startsWith("git ")) nodes.push(el("a", { className: "why", href: "#explain/" + encodeURIComponent(text), textContent: "What does each part mean?" }));
+  }
+  if (step.out) nodes.push(el("h3", { textContent: "You should see" }), el("pre", { className: "out", textContent: fill(step.out) }));
+  if (step.note) nodes.push(el("p", { textContent: step.note }));
+  if (step.trouble) nodes.push(el("h3", { textContent: "If something goes wrong" }),
+    el("dl", { className: "trouble" }, ...step.trouble.flatMap(([a, b]) => [el("dt", { textContent: a }), el("dd", { textContent: b })])));
+  $("step").replaceChildren(...nodes);
+  $("move").textContent = step.move;
+  $("back").disabled = now === 0;
+  $("next").textContent = now === STEPS.length - 1 ? "Start again" : "Next step";
+  $("place").textContent = "Step " + (now + 1) + " of " + STEPS.length;
+}
+
+function drawToc() {
+  let part = "";
+  $("toc").replaceChildren(...STEPS.map((step, n) => {
+    const li = el("li");
+    if (step.part !== part) { part = step.part; li.append(el("h2", { textContent: part })); }
+    const b = el("button", { type: "button", onclick: () => go(n) }, el("span", { textContent: n + 1 }), step.title);
+    if (n === now) b.setAttribute("aria-current", "step");
+    li.append(b);
+    return li;
+  }));
+}
+
+const go = n => openView("guide", n + 1);
+function showStep(number, sameView) {
+  const n = Math.min(STEPS.length, Math.max(1, parseInt(number) || now + 1)) - 1;
+  const forward = sameView && n === now + 1;
+  now = n;
+  if (sameView) {
+    const top = $("board").getBoundingClientRect().top;
+    if (top < 60 || top > innerHeight / 2) $("board").scrollIntoView();
+  }
+  drawToc(); drawStep(); drawBoard(forward);
+  if (sameView) $("step").querySelector("h2").focus({ preventScroll: true });
+}
+$("next").onclick = () => go((now + 1) % STEPS.length);
+$("back").onclick = () => go(now - 1);
+for (const input of document.querySelectorAll(".names input"))
+  input.oninput = () => { typed[input.dataset.key] = input.value; drawStep(); };
+return showStep;
+})();
+
+/* ==================== Explain and Build ==================== */
+const { showAnswer, showCommand } = (() => {
+const EXAMPLES = {
+  file: "app.js", "new file": "main.js", folder: "src", branch: "feature-login", "other branch": "main",
+  remote: "origin", "new name": "upstream", url: "https://github.com/user/repo.git", message: "Add login form",
+  commit: "a1b2c3d or HEAD~1", "other commit": "HEAD", tag: "v1.0", number: "3", email: "you@example.com",
+  "your name": "Asha Patil", setting: "core.editor", value: "nano", text: "TODO", date: "2 weeks ago",
+  command: "commit", "output file": "project.zip", "patch file": "0001-fix.patch", "last line": "20", hook: "pre-commit"
+};
+const PLACES = { w: ["Your folder", "files you edit"], s: ["Staging area", "chosen changes"], l: ["Local repository", "your commits"], r: ["Remote", "such as GitHub"] };
+const HOLE = /<([a-z][a-z ]*)>/g;
+
+// Turn the text above into groups of commands.
+const groups = [];
+for (const line of $("data").textContent.trim().split("\n")) {
+  if (!line.trim()) continue;
+  if (line.startsWith("## ")) { groups.push({ name: line.slice(3), commands: [] }); continue; }
+  const group = groups[groups.length - 1];
+  if (line.startsWith("@")) {
+    const [, name, about, flow] = line.match(/^@(\S+) (.*?)(?: >(\w,\w))?$/);
+    group.commands.push({ name, about, flow: flow ? flow.split(",") : null, forms: [] });
+  } else {
+    const [task, code, warning] = line.split(" :: ");
+    group.commands[group.commands.length - 1].forms.push({ task, code, warning });
+  }
+}
+const all = groups.flatMap(g => g.commands);
+const fromGuide = {};
+const values = {};   // Shared by every command, so a branch name is typed only once.
+let current = all.find(c => c.name === "add");
+
+const fullName = c => /^(gitk|scalar)$/.test(c.name) ? c.name : "git " + c.name;
+
+// Quote a value so that spaces and symbols are safe in Bash.
+function quote(value, insideQuotes) {
+  const safe = value.replace(/[\\"$`]/g, "\\$&");
+  if (insideQuotes) return safe;
+  return /^[\w.\/:@~^=+,%-]+$/.test(value) ? value : '"' + safe + '"';
+}
+// Split a command into plain text and boxes, filling in what has been typed.
+function pieces(code) {
+  const out = [];
+  let last = 0;
+  for (const m of code.matchAll(HOLE)) {
+    const before = code.slice(0, m.index);
+    out.push({ text: code.slice(last, m.index) });
+    const typed = (values[m[1]] || "").trim();
+    const inside = (before.match(/"/g) || []).length % 2 === 1;
+    out.push(typed ? { text: quote(typed, inside), filled: true } : { text: m[0], missing: m[1] });
+    last = m.index + m[0].length;
+  }
+  out.push({ text: code.slice(last) });
+  return out;
+}
+
+function matches(c, words) {
+  const text = [fullName(c), c.about, ...c.forms.map(f => f.task + " " + f.code)].join(" ").toLowerCase();
+  return words.every(w => text.includes(w));
+}
+function renderList() {
+  const words = $("search").value.toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  $("list").replaceChildren(...groups.flatMap(g => {
+    const found = g.commands.filter(c => matches(c, words));
+    if (!found.length) return [];
+    shown += found.length;
+    const ul = el("ul", {}, ...found.map(c => {
+      const b = el("button", { type: "button", onclick: () => choose(c) }, el("b", { textContent: fullName(c) }), el("span", { textContent: c.about }));
+      b.setAttribute("aria-current", c === current);
+      return el("li", {}, b);
+    }));
+    return [el("section", {}, el("h2", { textContent: g.name }), ul)];
+  }));
+  $("count").textContent = shown ? shown + (shown === 1 ? " command" : " commands") : "No match. Try a simpler word, such as undo or branch.";
+}
+
+const choose = c => openView("build", c.name);
+function showCommand(name) {
+  current = all.find(c => c.name === name) || current;
+  for (const b of $("list").querySelectorAll("button"))
+    b.setAttribute("aria-current", b.firstChild.textContent === fullName(current));
+  renderPanel();
+}
+
+function renderPanel() {
+  // Details typed in the guide fill the same boxes here, unless you have typed something else.
+  const known = { "your name": details.name, email: details.email };
+  if (details.user && details.repo) known.url = "https://github.com/" + slug(details.user) + "/" + slug(details.repo) + ".git";
+  for (const key in known) if (known[key] && (!values[key] || values[key] === fromGuide[key])) values[key] = fromGuide[key] = known[key];
+  const parts = [el("h2", { textContent: fullName(current), tabIndex: -1 }), el("p", { textContent: current.about })];
+
+  if (current.flow) {
+    parts.push(flowBar(current.flow));
+  }
+
+  const names = [...new Set(current.forms.flatMap(f => [...f.code.matchAll(HOLE)].map(m => m[1])))];
+  if (names.length) {
+    parts.push(el("div", { className: "fields" }, ...names.map(name => {
+      const input = el("input", { value: values[name] || "", placeholder: EXAMPLES[name] || "", autocomplete: "off", spellcheck: false });
+      input.dataset.name = name;
+      input.oninput = () => { values[name] = input.value; $("msg").textContent = ""; renderForms(); };
+      return el("label", {}, name === "url" ? "URL" : name[0].toUpperCase() + name.slice(1), input);
+    })));
+  }
+  parts.push(el("p", { className: "msg", id: "msg" }), el("div", { className: "forms", id: "forms" }));
+  $("panel").replaceChildren(...parts);
+  $("msg").setAttribute("role", "status");
+  renderForms();
+}
+
+function renderForms() {
+  $("forms").replaceChildren(...current.forms.map(f => {
+    const list = pieces(f.code);
+    const button = el("button", { type: "button", textContent: "Copy" });
+    button.setAttribute("aria-label", "Copy: " + f.task);
+    button.onclick = () => copyForm(list, button);
+    const why = el("button", { type: "button", textContent: "Explain", onclick: () => explain(list.map(p => p.text).join("")) });
+    why.setAttribute("aria-label", "Explain: " + f.task);
+    const box = el("div", { className: "form" }, el("div", { className: "head" }, el("h3", { textContent: f.task }), why),
+      el("div", { className: "cmd" },
+        el("code", {}, ...list.map(p => p.missing || p.filled ? el("mark", { textContent: p.text }) : p.text)), button));
+    if (f.warning) box.append(el("p", { className: "warn", textContent: "Take care: " + f.warning }));
+    return box;
+  }));
+}
+
+async function copyForm(list, button) {
+  const missing = list.find(p => p.missing);
+  if (missing) {
+    $("panel").querySelector('input[data-name="' + missing.missing + '"]').focus();
+    $("msg").textContent = "Fill in the " + missing.missing + " box first, then copy.";
+    return;
+  }
+  const text = list.map(p => p.text).join("");
+  $("msg").textContent = await copy(text, button) ? "Copied: " + text : "Copying is blocked here. Select the command and copy it yourself.";
+}
+
+/* ---------- Explain a typed command ---------- */
+// Meaning of each name that can stand after a command.
+const ROLES = {
+  file: "The file to work on.", "new file": "The new name or place for the file.", folder: "The folder to use.",
+  branch: "The branch to use.", "other branch": "The second branch.", remote: "The short name of the other repository. origin is the usual one.",
+  "new name": "The new short name.", url: "The address of the other repository.", commit: "The commit to use. A branch or tag name also works here.",
+  "other commit": "The second commit to compare.", tag: "The tag name.", setting: "The setting to read or change.", value: "The new value.",
+  "your name": "The new value.", email: "The new value.", text: "The text to look for.", object: "The stored object to look at.",
+  "patch file": "The patch file to read.", "output file": "The file to create.", command: "The command you want help with."
+};
+// Read "%command" and "=command options" blocks from the page.
+const OPTIONS = {}, STEPS = {};
+let block;
+for (const line of $("options").textContent.trim().split("\n")) {
+  if (line[0] === "%") { block = OPTIONS[line.slice(1)] = []; continue; }
+  const [left, text] = line.split(" | ");
+  const value = (left.match(/<(.+)>/) || [])[1];
+  block.push({ names: left.replace(/ <.+>/, "").split(", "), value, text });
+}
+for (const line of $("steps").textContent.trim().split("\n")) {
+  if (line[0] === "=") {
+    const [, name, needs, flow] = line.match(/^=(\S+) ?(.*?)(?: ?>(\w,\w|-))?$/);
+    block = { needs: needs ? needs.split(" ") : [], flow, list: [], check: "" };
+    (STEPS[name] ||= []).push(block);
+  } else if (line.startsWith("? ")) block.check = line.slice(2);
+  else block.list.push(line);
+}
+const findOption = (cmd, name) =>
+  [...(OPTIONS[cmd] || []), ...(cmd === "git" ? [] : OPTIONS["*"])].find(o => o.names.includes(name));
+const canon = (cmd, word) => {
+  const [name] = word.split("=");
+  const o = findOption(cmd, name);
+  return o ? o.names[0] : name;
+};
+
+// Split text the way a shell does: quotes keep words together; && ; | < > stand alone.
+function splitWords(text) {
+  const words = [];
+  let word = null, quoteMark = "";
+  const end = () => { if (word) words.push(word); word = null; };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoteMark) {
+      word.raw += ch;
+      if (ch === quoteMark) quoteMark = "";
+      else if (ch === "\\" && quoteMark === '"' && /[\\"$`]/.test(text[i + 1] || "")) { word.text += text[++i]; word.raw += text[i]; }
+      else word.text += ch;
+      continue;
+    }
+    if (/[ \t]/.test(ch)) { end(); continue; }
+    if (ch === "\n" || ch === ";") { end(); words.push({ op: ";", raw: ch }); continue; }
+    if (ch === "&" || ch === "|" || ch === ">" || ch === "<") {
+      // A box name such as <branch> is not a redirect.
+      const hole = ch === "<" && text.slice(i).match(/^<[a-z][a-z ]*>/);
+      if (hole) { word ||= { text: "", raw: "" }; word.text += hole[0]; word.raw += hole[0]; i += hole[0].length - 1; continue; }
+      end();
+      const op = text[i + 1] === ch ? ch + ch : ch;
+      i += op.length - 1;
+      words.push({ op, raw: op });
+      continue;
+    }
+    word ||= { text: "", raw: "" };
+    word.raw += ch;
+    if (ch === '"' || ch === "'") quoteMark = ch;
+    else if (ch === "\\" && i + 1 < text.length) { word.text += text[++i]; word.raw += text[i]; }
+    else word.text += ch;
+  }
+  end();
+  return { words, open: quoteMark };
+}
+
+// Number of single-letter edits between two words, to suggest a spelling.
+function distance(a, b) {
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1]));
+    row = next;
+  }
+  return row[b.length];
+}
+
+// Meaning of one option, including joined ones such as -am and values such as --depth=1.
+function readOption(cmd, word, nextWord) {
+  const eq = word.indexOf("=");
+  const name = eq > 0 ? word.slice(0, eq) : word;
+  const o = findOption(cmd, name);
+  if (o) {
+    const takesNext = o.value && eq < 0 && nextWord !== undefined;
+    return { text: o.text, keys: [o.names[0]], takesNext, needs: o.value && eq < 0 && nextWord === undefined ? o.value : "" };
+  }
+  if (/^-(\d+|<number>)$/.test(word)) return { text: "Uses only this many of the most recent commits.", keys: ["-n"] };
+  if (/^-[^-]./.test(word)) {
+    const first = findOption(cmd, word.slice(0, 2));
+    if (first && first.value) return { text: first.text, keys: [first.names[0]] };
+    const parts = [...word.slice(1)].map(ch => findOption(cmd, "-" + ch));
+    if (parts.every(Boolean)) {
+      const last = parts[parts.length - 1];
+      const twice = new Set(parts).size === 1;
+      return {
+        text: twice ? "Shows even more detail." : "Short options joined together. " + parts.map(p => p.names.find(n => n.length === 2) + ": " + p.text).join(" "),
+        keys: parts.map(p => p.names[0]), takesNext: last.value && nextWord !== undefined, needs: last.value && nextWord === undefined ? last.value : ""
+      };
+    }
+  }
+  return null;
+}
+
+// Fixed words in a form, such as "add" in "git remote add <remote> <url>".
+function formShape(cmd, form) {
+  const words = splitWords(form.code).words;
+  const cut = words.findIndex(w => w.op);
+  const rest = (cut < 0 ? words : words.slice(0, cut)).slice(/^(gitk|scalar)$/.test(cmd) ? 1 : 2);
+  const shape = { options: [], places: [] };
+  for (let i = 0; i < rest.length; i++) {
+    const t = rest[i].text;
+    if (t[0] === "-" && t !== "-") {
+      const o = t === "--" ? null : readOption(cmd, t, rest[i + 1] && rest[i + 1].text);
+      shape.options.push(...(o ? o.keys : [t]));
+      if (o && o.takesNext) i++;
+    } else shape.places.push(t);
+  }
+  return shape;
+}
+const looksLikeFile = t => t === "." || /\.[A-Za-z]\w{0,5}$/.test(t) || /[*]|^\.\.?\/|\/$/.test(t);
+
+function explainOne(words) {
+  const rows = [], warnings = [], keys = [];
+  let i = 0;
+  if (words[0].text === "$") i++;
+  const program = words[i] && words[i].text;
+  if (!program) return { problem: "Type a command after the $ sign." };
+  let cmd;
+  if (/^(gitk|scalar)$/.test(program)) { cmd = program; rows.push([words[i].raw, all.find(c => c.name === cmd).about + "."]); i++; }
+  else if (program !== "git") {
+    if (all.some(c => c.name === program) && !/^(diff|mv|rm|grep|help|config|column)$/.test(program))
+      return { problem: "Git commands start with the word git.", fix: "git " + words.slice(i).map(w => w.raw).join(" ") };
+    if (distance(program.toLowerCase(), "git") <= 1 || [...program.toLowerCase()].sort().join("") === "git")
+      return { problem: 'The first word should be "git", in small letters.', fix: "git " + words.slice(i + 1).map(w => w.raw).join(" ") };
+    return { problem: '"' + program + '" is not a Git command, so this page cannot explain it. Type a command that starts with git.' };
+  } else {
+    rows.push(["git", "Starts the Git program."]);
+    i++;
+    while (words[i] && words[i].text[0] === "-") {
+      const o = readOption("git", words[i].text, words[i + 1] && words[i + 1].text);
+      if (words[i].text === "--help" || words[i].text === "-h") rows.push([words[i].raw, "Shows Git's help."]);
+      else rows.push([words[i].raw + (o && o.takesNext ? " " + words[i + 1].raw : ""), o ? o.text : "This page does not know this option."]);
+      i += o && o.takesNext ? 2 : 1;
+    }
+    if (!words[i]) {
+      if (rows.length > 1) return { rows, steps: ["Git carries out the option above and stops. Nothing is changed."], warnings };
+      return { problem: "Add a command after git, such as git status." };
+    }
+    const typed = words[i].text;
+    if (/^<.+>$/.test(typed)) return { problem: "Replace " + typed + " with a real command, such as commit." };
+    const command = all.find(c => c.name === typed && !/^(gitk|scalar)$/.test(c.name));
+    if (!command) {
+      const [best] = all.map(c => [c, distance(typed.toLowerCase(), c.name)]).sort((a, b) => a[1] - b[1]);
+      const close = best[1] <= Math.max(1, Math.floor(typed.length / 3));
+      return {
+        problem: '"' + typed + '" is not in the Git 2.43 command list. It may be a spelling mistake, a newer command, or a shortcut set up on your own computer.',
+        fix: close ? ["git", best[0].name, ...words.slice(i + 1).map(w => w.raw)].join(" ") : ""
+      };
+    }
+    cmd = typed;
+    rows.push([words[i].raw, command.about + "."]);
+    i++;
+  }
+  const command = all.find(c => c.name === cmd);
+
+  // First pass: separate options from names.
+  const items = [];
+  let onlyFiles = false;
+  for (; i < words.length; i++) {
+    const t = words[i].text;
+    if (onlyFiles) items.push({ place: t, raw: words[i].raw, file: true });
+    else if (t === "--") { onlyFiles = true; keys.push("--"); items.push({ raw: "--", text: "Marks the end of the options. Everything after this is a file or folder name." }); }
+    else if (t[0] === "-" && (t !== "-" || findOption(cmd, "-"))) {
+      const next = words[i + 1] && words[i + 1].text;
+      const o = readOption(cmd, t, next);
+      if (!o) { items.push({ raw: words[i].raw, text: "This page does not know this option. Look it up in the official guide.", unknown: true }); continue; }
+      keys.push(...o.keys);
+      items.push({ raw: words[i].raw + (o.takesNext ? " " + words[i + 1].raw : ""), text: o.text });
+      if (o.needs) warnings.push("The option " + t + " needs a value after it (" + o.needs + ").");
+      if (o.takesNext) i++;
+    } else items.push({ place: t, raw: words[i].raw });
+  }
+  const places = items.filter(x => x.place !== undefined);
+
+  // Second pass: find the form on this page that is closest to what was typed.
+  let best = null;
+  for (const form of command.forms) {
+    const shape = formShape(cmd, form);
+    let score = 0, fits = true;
+    shape.places.forEach((p, n) => {
+      if (/<[a-z]/.test(p)) { score += places[n] ? 1 : -2; if (!places[n]) fits = false; }
+      else if (places[n] && places[n].place === p) score += 4;
+      else { score -= 5; fits = false; }
+    });
+    score -= Math.max(0, places.length - shape.places.length) * 1.5;
+    for (const o of shape.options) { if (keys.includes(o)) score += 3; else { score -= 2; fits = false; } }
+    if (!best || score > best.score) best = { form, shape, score, fits };
+  }
+  const extraHoles = best.shape.places.filter(p => /<[a-z]/.test(p));
+  places.forEach((x, n) => {
+    const t = x.place, pattern = best.shape.places[n];
+    const role = pattern ? (pattern.match(/^<([a-z ]+)>$/) || [])[1] : (/file/.test(extraHoles[extraHoles.length - 1]) ? "file" : undefined);
+    const range = t.match(/^(.+?)(\.{2,3})(.+)$/);
+    if (/^<[a-z ]+>$/.test(t)) x.text = "A box to fill in. Replace it with your own " + t.slice(1, -1) + ".";
+    else if (cmd === "config" && n === 0) x.text = ROLES.setting;
+    else if (/^refs\//.test(t)) x.text = "The full internal name of a branch or tag.";
+    else if (cmd === "push" && n && t[0] === ":") { x.text = "Nothing before the colon means: delete this branch on the remote."; keys.push(":delete"); }
+    else if (cmd === "push" && n && !t.includes(":") && t[0] !== "+") x.text = "The branch or tag to send" + (keys.includes("-d") ? ". With --delete, it is removed instead." : ".");
+    else if (/^[^:\/]+:[^:]+$/.test(t) && cmd === "show") x.text = "The file after the colon, as it was in the commit before the colon.";
+    else if (pattern === t && !/^HEAD|\//.test(t)) x.text = "The action: " + best.form.task.toLowerCase() + ".";
+    else if (t === "HEAD") x.text = "The commit you are on now.";
+    else if (/^HEAD[~^]/.test(t)) {
+      const num = t.match(/^HEAD~(\d+)$/);
+      const back = num ? +num[1] : t === "HEAD~" || t === "HEAD^" ? 1 : 0;
+      x.text = back ? "The commit " + back + (back === 1 ? " step" : " steps") + " before the one you are on now." : "A commit counted back from the one you are on now.";
+    } else if (/^stash@\{/.test(t)) x.text = "One set of stashed changes. stash@{0} is the newest.";
+    else if (x.file) x.text = t === "." ? "The current folder and everything in it." : "The file or folder to work on.";
+    else if (t === ".") x.text = "The current folder and everything in it.";
+    else if (range && !/\//.test(range[1] + range[3]) || range && !/^\./.test(t) && !looksLikeFile(t))
+      x.text = cmd === "diff" ? (range[2] === "..." ? "Shows what changed in " + range[3] + " since it split from " + range[1] + "." : "Compares " + range[1] + " with " + range[3] + ".") : "Commits that are in " + range[3] + " but not in " + range[1] + ".";
+    else if (/^(https?|ssh|git|file):\/\/|^[\w.-]+@[\w.-]+:/.test(t)) x.text = "The address of the other repository.";
+    else if (cmd === "push" && n === 1 && t.includes(":")) x.text = "The local branch, then the remote branch to send it to.";
+    else if ((!role || /^(commit|branch|other commit)$/.test(role)) && looksLikeFile(t)) { x.text = "The file or folder to work on."; x.file = true; }
+    else if (role) x.text = ROLES[role] || "The " + role + " to use.";
+    else x.text = "A name given to git " + cmd + ", such as a file, branch or commit.";
+  });
+  items.forEach(x => rows.push([x.raw, x.text]));
+
+  // Warnings: from the matching form, plus files being overwritten by checkout or reset.
+  const help = keys.includes("-h") || keys.includes("--help");
+  const addWarning = w => { if (w && !warnings.includes(w)) warnings.push(w); };
+  if (best.fits) addWarning(best.form.warning);
+  // A risky option is always flagged, whatever else is typed with it.
+  for (const form of command.forms) {
+    const shape = formShape(cmd, form);
+    if (form.warning && shape.options.length && shape.options.every(o => keys.includes(o)) && !(cmd === "rm" && keys.includes("--cached"))) addWarning(form.warning);
+  }
+  if (keys.includes(":delete")) addWarning("The branch is deleted for everyone.");
+  if (cmd === "restore" && keys.includes("-S") && keys.includes("-W")) addWarning("Unsaved changes in this file are lost.");
+  if (cmd === "config" && places[1] && places[1].place === "store") addWarning("Passwords are saved as plain text on this computer.");
+  const fileGiven = places.some(x => x.file || x.place === ".");
+  if (cmd === "checkout" && fileGiven && !keys.includes("--")) { warnings.push("Unsaved changes in these files are lost."); keys.push("--"); }
+  if (cmd === "reset" && fileGiven && !keys.includes("--")) keys.push("--");
+  if (cmd === "push" && places.some(x => x.place[0] === "+")) warnings.push("The + sign forces the push. It can erase other people's commits.");
+  if (cmd === "clean" && keys.includes("-n")) warnings.length = 0;
+  if (cmd === "commit" && !keys.includes("-m") && !keys.includes("--no-edit") && !help) rows.push(["(no message)", "Git opens your editor so you can write the message."]);
+
+  // Steps: use the most exact block for the options and actions typed.
+  const have = new Set([...keys, ...places.map(x => x.place)]);
+  const plan = (STEPS[cmd] || [])
+    .filter(s => s.needs.every(n => have.has(n[0] === "-" ? canon(cmd, n) : n)))
+    .sort((a, b) => b.needs.length - a.needs.length)[0];
+  if (help) return { command, rows, warnings: [], steps: ["Git shows the help text and stops. The command itself does not run, so nothing is changed."] };
+  const exact = cmd !== "remote" && cmd !== "stash" && cmd !== "worktree" && cmd !== "submodule" || !plan || plan.needs.length || !places.length || places[0].place === "push";
+  const dry = keys.includes("-n") && cmd !== "clean" && /dry-run|Preview|would/.test((findOption(cmd, "-n") || {}).text || "") && !["log", "merge"].includes(cmd);
+  let steps = plan && exact ? plan.list : ["Git does this: " + (best.fits ? best.form.task : command.about).toLowerCase() + ".", "This command has no longer explanation here. The meaning of each part is listed above."];
+  if (dry) steps = ["Git works out what it would do and prints it. Because of the dry run, nothing is changed."];
+  if (dry) warnings.length = 0;
+  const flow = dry || help ? null : plan && exact && plan.flow ? (plan.flow === "-" ? null : plan.flow.split(",")) : plan && !exact ? null : command.flow;
+  return { command, rows, steps, warnings, flow, check: plan && exact && !dry ? plan.check : "" };
+}
+
+function flowBar(flow) {
+  const [from, to] = flow;
+  return el("ul", { className: "flow" }, ...Object.entries(PLACES).map(([key, [name, note]]) =>
+    el("li", { className: key === from ? "on" : key === to ? "to" : "" },
+      el("b", { textContent: name }), key === from ? "from here" : key === to ? "to here" : note)));
+}
+function useButton(text) {
+  return el("button", { type: "button", className: "use", textContent: text, onclick: () => explain(text) });
+}
+
+const explain = text => openView("explain", text);
+function showAnswer(text) {
+  $("typed").value = text;
+  const out = $("answer");
+  const { words, open } = splitWords(text.trim());
+  if (!words.length) { out.replaceChildren(el("p", { textContent: "Type a Git command first, such as git status." })); return; }
+  const nodes = [];
+  if (open) nodes.push(el("p", { className: "warn", textContent: "A quote mark is missing. Add " + open + " at the end of the text it opens." }));
+
+  // Commands joined with && or ; are explained one after another.
+  const chunks = [[]];
+  const joins = [];
+  for (const w of words) {
+    if (w.op && /^(&&|\|\||;|&|\|)$/.test(w.op)) { if (chunks[chunks.length - 1].length) { joins.push(w.op); chunks.push([]); } }
+    else chunks[chunks.length - 1].push(w);
+  }
+  const real = chunks.filter(c => c.length);
+  real.forEach((chunk, n) => {
+    if (n) nodes.push(el("p", { className: "join", textContent: {
+      "&&": "Then, only if that worked:", "||": "Only if that failed:", ";": "Then:", "&": "At the same time:", "|": "The output is then passed to:" }[joins[n - 1]] }));
+    const at = chunk.findIndex(w => w.op);
+    const main = at < 0 ? chunk : chunk.slice(0, at);
+    const redirect = at < 0 ? [] : chunk.slice(at);
+    if (joins[n - 1] === "|" && main[0] && main[0].text !== "git") {
+      nodes.push(el("p", { textContent: main.map(w => w.raw).join(" ") + ", which is a separate program and not part of Git." }));
+      return;
+    }
+    if (!main.length) { nodes.push(el("p", { textContent: "There is no command before " + redirect[0].raw + "." })); return; }
+    const r = explainOne(main);
+    nodes.push(el("h2", { textContent: main.map(w => w.raw).join(" ") }));
+    if (r.problem) {
+      nodes.push(el("p", { textContent: r.problem }));
+      if (r.fix) nodes.push(el("p", {}, "Did you mean ", useButton(r.fix), "?"));
+      return;
+    }
+    for (let k = 0; k < redirect.length; k += 2) {
+      const file = redirect[k + 1] ? redirect[k + 1].raw : "";
+      r.rows.push([(redirect[k].raw + " " + file).trim(), { ">": "Writes the output to this file, replacing what was in it.", ">>": "Adds the output to the end of this file.", "<": "Reads the input from this file." }[redirect[k].op] || "Passes input to the command."]);
+    }
+    for (const w of r.warnings) nodes.push(el("p", { className: "warn", textContent: "Take care: " + w }));
+    if (r.flow) nodes.push(flowBar(r.flow));
+    nodes.push(el("div", { className: "two" },
+      el("div", {}, el("h3", { textContent: "What each part means" }),
+        el("dl", {}, ...r.rows.flatMap(([a, b]) => [el("dt", { textContent: a }), el("dd", { textContent: b })]))),
+      el("div", {}, el("h3", { textContent: "What happens, step by step" }),
+        el("ol", {}, ...r.steps.map(s => el("li", { textContent: s }))),
+        ...(r.check ? [el("p", { className: "check" }, "Check the result with ", useButton(r.check))] : []))));
+    if (r.command) {
+      const c = r.command;
+      nodes.push(el("p", { className: "more" }, el("button", { type: "button", className: "use", textContent: "Build another " + fullName(c) + " command", onclick: () => { $("search").value = ""; renderList(); choose(c); } })));
+    }
+  });
+  out.replaceChildren(...nodes);
+}
+$("ask").onsubmit = event => { event.preventDefault(); explain($("typed").value); };
+for (const b of document.querySelectorAll("#samples button")) b.onclick = () => explain(b.textContent);
+
+$("search").oninput = renderList;
+renderList();
+return { showAnswer, showCommand };
+})();
+
+/* ==================== BookNook ==================== */
+(() => {
 const SHELVES = { toread: "To read", reading: "Reading", finished: "Finished" };
 const STARTER = [
   { id: 1, title: "Clean Code", author: "Robert C. Martin", pages: 464, shelf: "toread" },
@@ -229,7 +2271,6 @@ const STARTER = [
   { id: 7, title: "The Design of Everyday Things", author: "Don Norman", pages: 368, shelf: "finished" }
 ];
 
-const $ = id => document.getElementById(id);
 let books = load();
 let selected = null;
 
@@ -245,15 +2286,8 @@ function save() {
   catch (e) { return false; }
 }
 
-// Create an element. textContent keeps typed text from being run as HTML.
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
 function render() {
-  const query = $("search").value.trim().toLowerCase();
+  const query = $("book-search").value.trim().toLowerCase();
   $("shelves").replaceChildren(...Object.entries(SHELVES).map(([key, name]) => {
     const list = books.filter(b => b.shelf === key);
     const row = el("div", { className: "row" });
@@ -336,21 +2370,52 @@ $("form").onsubmit = event => {
   const id = Math.max(0, ...books.map(b => b.id)) + 1;
   books.push({ id, title, author, pages: Number(data.get("pages")), shelf: data.get("shelf") });
   selected = id;
-  $("search").value = "";
+  $("book-search").value = "";
   const ok = save();
   event.target.reset();
   render();
   say("Saved " + title + ".", ok);
 };
 
-$("search").oninput = () => {
+$("book-search").oninput = () => {
   render();
-  const q = $("search").value.trim().toLowerCase();
+  const q = $("book-search").value.trim().toLowerCase();
   const n = books.filter(b => (b.title + " " + b.author).toLowerCase().includes(q)).length;
   say(!q ? "" : n ? n + (n === 1 ? " book matches." : " books match.") : "No match. Check the spelling, or add the book.");
 };
 
 render();
+})();
+
+/* ==================== Tabs ==================== */
+const TITLES = { guide: "Git to GitHub", explain: "Explain a command", build: "Build a command", booknook: "BookNook" };
+let openTab = "";
+function route() {
+  let [view, ...rest] = location.hash.slice(1).split("/");
+  let detail = rest.join("/");
+  try { detail = decodeURIComponent(detail); } catch (e) { /* a damaged link: use it as it is */ }
+  if (!TITLES[view]) { view = "guide"; detail = ""; }
+  const same = view === openTab;
+  openTab = view;
+  for (const name in TITLES) $("view-" + name).hidden = name !== view;
+  for (const link of document.querySelectorAll(".bar a")) {
+    if (link.hash === "#" + view) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+  }
+  document.title = TITLES[view] + " | Application Development Lab";
+  if (view === "guide") showStep(detail, same);
+  if (view === "explain" && (detail || !$("answer").hasChildNodes())) showAnswer(detail || "git add .");
+  if (view === "build") {
+    showCommand(detail);
+    if (same || detail) {
+      if (matchMedia("(max-width: 860px)").matches) { $("main").scrollIntoView(); return; }
+      if (same) { if ($("main").getBoundingClientRect().top < 0) $("main").scrollIntoView(); return; }
+    }
+  }
+  if (!same) scrollTo(0, 0);
+  else if (view === "explain") $("ask").scrollIntoView({ block: "nearest" });
+}
+addEventListener("hashchange", route);
+route();
 </script>
 </body>
 </html>

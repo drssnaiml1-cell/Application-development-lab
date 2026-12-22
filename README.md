@@ -2,18 +2,20 @@
 
 Lab repository for the Department of Artificial Intelligence and Data Science, Sanjivani University, Kopargaon.
 
-It holds **BookNook**, a small reading tracker written in plain HTML, CSS and JavaScript. Students use the app, read how it works, and then build their own version. Two more pages teach Git and GitHub.
+One web app, in one file, that teaches students Git, GitHub and basic web development.
 
-## What BookNook does
+## What is inside
 
-- Shows books on three shelves: To read, Reading and Finished
-- Adds a book with its title, author, number of pages and shelf
-- Moves a book between shelves, or removes it
-- Finds books by title or author
-- Keeps the books after a page refresh, using the browser's local storage
-- Works on phones and computers
+| Tab | What it does |
+| --- | --- |
+| Git to GitHub | A 15-step guide from an empty folder to a project on GitHub, with a moving picture of where the files and commits are |
+| Explain a command | Type any Git command to see what each part means, what happens step by step, and a warning if it can lose work |
+| Build a command | Choose from all 145 commands in Git 2.43, fill in the boxes and copy the result |
+| BookNook | A small reading tracker, with an explanation of its code and changes to try |
 
-The page also explains the code in four short parts, each with a change to try.
+The tabs work together. Details typed in the guide fill the boxes in the builder, and every command in the guide links to its explanation.
+
+The app explains and writes Git commands. It does not run them. Students run them in their own terminal. On Windows, use Git Bash.
 
 ## Run it
 
@@ -26,40 +28,33 @@ cd Application-development-lab
 
 Open `index.html` in your browser.
 
+## Link to one part
+
+Every part has its own address. Add one of these to the end of the page address:
+
+| Address | Opens |
+| --- | --- |
+| `#guide/7` | Step 7 of the guide |
+| `#explain/git status` | The explanation of `git status` |
+| `#build/commit` | The builder for `git commit` |
+| `#booknook` | BookNook |
+
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The complete BookNook application: structure, styles and code |
-| `git-to-github.html` | Visual guide from an empty folder to a project on GitHub |
-| `git-commands.html` | Explains any Git command you type, and helps you build one |
+| `index.html` | The whole app: structure, styles, content and code |
 | `README.md` | This guide |
-
-## Git to GitHub guide
-
-Open `git-to-github.html` to put a first project on GitHub in 15 steps. Enter your name, email, GitHub username and project name once, and every command uses them.
-
-Each step shows:
-
-- the command to copy and run
-- a picture of your folder, the staging area, your local repository and GitHub, with files and commits moving between them
-- what the terminal should say
-- how to fix common errors
-
-## Git commands, explained
-
-Open `git-commands.html` for two tools:
-
-- **Explain:** type any Git command to see what each part means, what happens step by step, and a warning if it can lose work. Common spelling mistakes get a suggestion.
-- **Build:** choose from all 145 commands in Git 2.43, fill in the boxes and copy the result. On Windows, use Git Bash.
-
-The page only explains and writes commands. It does not run them. Everyday commands have full step-by-step explanations. Rare ones have a shorter description.
-
-To add or edit content, change the plain text blocks near the end of the file. A comment above each block explains its pattern.
 
 ## How the code is organised
 
-All the JavaScript is at the end of `index.html`. This section covers BookNook.
+`index.html` is divided by comments, one block for each tab in the HTML, the styles and the JavaScript.
+
+- **Guide steps** are in the `STEPS` list, inside the "Git to GitHub" part of the JavaScript.
+- **Git commands, option meanings and explanations** are three plain text blocks just before the JavaScript. A comment above each one explains its pattern, so you can edit them without changing any code.
+- **`route()`** reads the page address and opens the right tab.
+
+### BookNook
 
 | Function | What it does |
 | --- | --- |
@@ -72,7 +67,7 @@ All the JavaScript is at the end of `index.html`. This section covers BookNook.
 
 Each action follows the same order: change the data, save it, redraw the page.
 
-## Exercises
+## BookNook exercises
 
 1. Add a field for the year of publication.
 2. Add a fourth shelf called "Borrowed".
@@ -93,6 +88,7 @@ git push
 
 ## Good to know
 
+- Details typed in the guide stay on the page and are not saved or sent anywhere.
 - Books are saved only in the browser you are using. They are not sent to a server or shared between devices.
 - To bring back the starter books, delete the `booknook` entry from local storage and refresh the page.
 - Page counts for the starter books are approximate and vary by edition.

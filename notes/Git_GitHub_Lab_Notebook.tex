@@ -1,0 +1,374 @@
+% Git and GitHub Lab Notebook
+% Compile twice with XeLaTeX (on Overleaf: Menu, Compiler, XeLaTeX)
+% To show the university logo on the cover, save it as logo.png beside this file.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=2.1cm,bottom=2cm,left=2cm,right=2cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{xcolor,graphicx,tikz,booktabs,array,tabularx,enumitem,titlesec,fancyvrb,fancyhdr,lastpage,needspace}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{navy}{HTML}{14264A}
+\definecolor{gold}{HTML}{D9A728}
+\definecolor{mist}{HTML}{EEF2F8}
+\definecolor{pale}{HTML}{FBF5E2}
+\definecolor{muted}{HTML}{526078}
+\definecolor{warn}{HTML}{8A1F2B}
+
+\hypersetup{pdftitle={Git and GitHub Lab Notebook}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{topsep=2pt,itemsep=2pt,leftmargin=1.5em}
+\titleformat{\section}{\Large\bfseries\color{navy}}{Step \thesection.}{0.45em}{}
+\titleformat{name=\section,numberless}{\Large\bfseries\color{navy}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\color{gold}\hrule height 0.8pt}
+\fancyhead[L]{\small\color{navy}Git and GitHub Lab Notebook}
+\fancyhead[R]{\small\color{navy}Application Development Lab}
+\fancyfoot[C]{\small\color{muted}Page \thepage\ of \pageref*{LastPage}}
+
+% ---------- Boxes: commands to run, and the output to expect ----------
+\newtcolorbox{runbox}{enhanced,breakable=false,colback=navy,colframe=navy,boxrule=0pt,arc=0pt,
+  left=9pt,right=6pt,top=6pt,bottom=6pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{outbox}{enhanced,breakable=false,colback=mist,colframe=mist,boxrule=0pt,arc=0pt,
+  borderline west={3pt}{0pt}{gold},left=10pt,right=6pt,top=5pt,bottom=5pt,before skip=3pt,after skip=7pt}
+\DefineVerbatimEnvironment{cmds}{BVerbatim}{formatcom=\color{white}}
+\DefineVerbatimEnvironment{outs}{BVerbatim}{formatcom=\color{navy}}
+\newcommand{\cmd}[1]{\leavevmode{\color{navy}\texttt{#1}}}
+\newcommand{\web}[2]{\href{#1}{\color{navy}\underline{#2}}}
+\newcommand{\expect}{\needspace{3\baselineskip}\textbf{You should see}\par}
+
+% Lines for handwriting: \observe{question}{number of lines}
+\newcommand{\observe}[2]{\par\needspace{4\baselineskip}\vspace{3pt}%
+  {\color{navy}\textbf{Write here:}} #1\par
+  \foreach \i in {1,...,#2}{\vspace{20pt}{\color{muted!60}\hrule height .4pt}}\vspace{8pt}}
+
+% ---------- The board: where files and commits are now ----------
+% \board{folder}{staging}{local}{GitHub}, each holding \file, \newfile or \commit
+\newcommand{\chip}[4]{\tikz[baseline]{\node[draw=navy,fill=#1,text=#2,line width=.5pt,text width=2.95cm,inner sep=4pt,align=left,font=\small]{{\bfseries\ttfamily #3}\\#4};}\par\vspace{3pt}}
+\newcommand{\file}[1]{\chip{white}{navy}{#1}{saved}}
+\newcommand{\readyfile}[1]{\chip{white}{navy}{#1}{ready to commit}}
+\newcommand{\newfile}[1]{\chip{white}{navy}{#1}{\color{warn}new or changed}}
+\newcommand{\commit}[2]{\chip{navy}{white}{#1}{#2}}
+\newcommand{\nothing}{{\color{muted}empty}}
+\newcommand{\notyet}{{\color{muted}not created yet}}
+\newtcolorbox{place}[2]{enhanced,colback=#1,colframe=#1,boxrule=0pt,arc=0pt,borderline north={2.5pt}{0pt}{#2},
+  left=5pt,right=5pt,top=6pt,bottom=3pt,equal height group=B\theboardno,width=\linewidth,before skip=0pt,after skip=0pt,before upper={\setlength{\parskip}{2pt}}}
+\newcounter{boardno}
+\newcommand{\board}[4]{\stepcounter{boardno}\par\needspace{1.9cm}\vspace{4pt}\noindent
+  \begin{minipage}[t]{.242\linewidth}\begin{place}{mist}{navy}\textbf{\color{navy}Your folder}\par#1\end{place}\end{minipage}\hfill
+  \begin{minipage}[t]{.242\linewidth}\begin{place}{mist}{navy}\textbf{\color{navy}Staging area}\par#2\end{place}\end{minipage}\hfill
+  \begin{minipage}[t]{.242\linewidth}\begin{place}{mist}{navy}\textbf{\color{navy}Local repository}\par#3\end{place}\end{minipage}\hfill
+  \begin{minipage}[t]{.242\linewidth}\begin{place}{pale}{gold}\textbf{\color{navy}GitHub}\par#4\end{place}\end{minipage}\par\vspace{6pt}}
+
+\begin{document}
+
+% ==================== Cover ====================
+\thispagestyle{empty}
+\begin{tcolorbox}[enhanced,colback=navy,colframe=navy,arc=0pt,boxrule=0pt,
+  borderline south={4pt}{0pt}{gold},left=18pt,right=18pt,top=26pt,bottom=30pt]
+  \IfFileExists{logo.png}{\includegraphics[height=1.8cm]{logo.png}\par\vspace{14pt}}{}
+  {\color{white}{\fontsize{32}{36}\selectfont\bfseries Git and GitHub\\Lab Notebook\par}\vspace{10pt}
+  {\Large Install Git, write a notebook, and push it to GitHub}}
+\end{tcolorbox}
+
+\vspace{8pt}
+{\large Department of Artificial Intelligence and Data Science\\Sanjivani University, Kopargaon}
+
+\vspace{12pt}
+{\renewcommand{\arraystretch}{2}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{navy}}p{3.6cm}X@{}}
+Student name & \\ \cmidrule{2-2}
+Roll number & \\ \cmidrule{2-2}
+Class and division & \\ \cmidrule{2-2}
+GitHub username & \\ \cmidrule{2-2}
+Date & \\ \cmidrule{2-2}
+\end{tabularx}}
+
+\vspace{14pt}
+\textbf{\large\color{navy}How Git moves your work}
+
+\begin{center}
+\begin{tikzpicture}[
+  pl/.style={fill=mist,minimum width=3.35cm,minimum height=1.5cm,align=center},
+  arr/.style={-{Latex[length=3mm]},line width=1.3pt,navy},
+  lab/.style={above,font=\ttfamily\small,text=navy}]
+  \node[pl] (a) at (0,0) {\textbf{Your folder}\\files you edit};
+  \node[pl] (b) at (4.5,0) {\textbf{Staging area}\\chosen changes};
+  \node[pl] (c) at (9,0) {\textbf{Local repository}\\your commits};
+  \node[pl,fill=pale] (d) at (13.5,0) {\textbf{GitHub}\\online copy};
+  \foreach \n in {a,b,c}{\draw[navy,line width=2.5pt] (\n.north west) -- (\n.north east);}
+  \draw[gold,line width=2.5pt] (d.north west) -- (d.north east);
+  \draw[arr] (a.north) to[out=50,in=130] node[lab]{git add} (b.north);
+  \draw[arr] (b.north) to[out=50,in=130] node[lab]{git commit} (c.north);
+  \draw[arr] (c.north) to[out=50,in=130] node[lab]{git push} (d.north);
+  \draw[arr,gold!85!black] (d.south) to[out=195,in=-15] node[below,font=\ttfamily\small,text=navy]{git pull} (a.south);
+\end{tikzpicture}
+\end{center}
+
+After each step, a picture like this shows where your files and commits are.
+Dark blue boxes hold commands to type. Light boxes show what the terminal prints.
+
+\newpage
+% ==================== Steps ====================
+\section{Install Git and check it}
+
+Open PowerShell on Windows, or Terminal on Mac and Linux. Run the line for your system.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.4cm}X@{}}
+\toprule
+Windows & \cmd{winget install --id Git.Git -e --source winget}\\
+Mac (Homebrew) & \cmd{brew install git}\\
+Ubuntu, Debian & \cmd{sudo apt update \&\& sudo apt install git}\\
+Fedora & \cmd{sudo dnf install git}\\
+\bottomrule
+\end{tabularx}}
+
+On Windows you can also use the installer from \web{https://git-scm.com}{git-scm.com} and keep the default choices.
+Close the terminal and open a new one. On Windows, open \textbf{Git Bash} and use it for every step from here.
+
+\begin{runbox}
+\begin{cmds}
+git --version
+\end{cmds}
+\end{runbox}
+\expect
+\begin{outbox}
+\begin{outs}
+git version 2.43.0
+\end{outs}
+\end{outbox}
+Your number may differ. This notebook needs 2.28 or newer.
+
+\observe{the Git version on your computer.}{1}
+
+\section{Tell Git who you are}
+
+Git writes this name and email into every commit. Do this once on each computer, with your own details.
+
+\begin{runbox}
+\begin{cmds}
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global user.name
+\end{cmds}
+\end{runbox}
+\expect
+\begin{outbox}
+\begin{outs}
+Your Name
+\end{outs}
+\end{outbox}
+The first two commands print nothing when they work.
+
+\section{Create a project folder}
+
+Make a folder, move into it, and turn it into a Git repository.
+
+\begin{runbox}
+\begin{cmds}
+mkdir my-first-notebook
+cd my-first-notebook
+git init -b main
+\end{cmds}
+\end{runbox}
+\expect
+\begin{outbox}
+\begin{outs}
+Initialized empty Git repository in .../my-first-notebook/.git/
+\end{outs}
+\end{outbox}
+\board{\nothing}{\nothing}{\nothing}{\notyet}
+
+\newpage
+\section{Write a notebook}
+
+Start Jupyter from the same folder with \cmd{jupyter notebook}. If you do not have it, run \cmd{pip install notebook} first.
+
+\begin{enumerate}
+  \item Create a new Python notebook and name it \cmd{hello.ipynb}.
+  \item In the first cell, type \cmd{print("Hello, GitHub")} and press Shift + Enter.
+  \item Save the notebook. Leave Jupyter running and open a second terminal in the same folder.
+\end{enumerate}
+
+Jupyter keeps backup copies in a hidden folder. Tell Git to skip that folder, then check the status.
+
+\begin{runbox}
+\begin{cmds}
+echo ".ipynb_checkpoints/" > .gitignore
+git status
+\end{cmds}
+\end{runbox}
+\expect
+\begin{outbox}
+\begin{outs}
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        .gitignore
+        hello.ipynb
+
+nothing added to commit but untracked files present (use "git add" to track)
+\end{outs}
+\end{outbox}
+\board{\newfile{.gitignore}\newfile{hello.ipynb}}{\nothing}{\nothing}{\notyet}
+
+\observe{what does ``untracked'' mean?}{2}
+
+\newpage
+\section{Stage the files}
+
+Choose what goes into the next commit. The dot means everything in this folder.
+
+\begin{runbox}
+\begin{cmds}
+git add .
+git status --short
+\end{cmds}
+\end{runbox}
+\expect
+\begin{outbox}
+\begin{outs}
+A  .gitignore
+A  hello.ipynb
+\end{outs}
+\end{outbox}
+The letter A means ``added''.
+\board{\file{.gitignore}\file{hello.ipynb}}{\readyfile{.gitignore}\readyfile{hello.ipynb}}{\nothing}{\notyet}
+
+\section{Commit the files}
+
+Save the staged files as one commit. The message says what changed.
+
+\begin{runbox}
+\begin{cmds}
+git commit -m "Add hello notebook"
+\end{cmds}
+\end{runbox}
+\expect
+\begin{outbox}
+\begin{outs}
+[main (root-commit) 439ab6e] Add hello notebook
+ 2 files changed, 26 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 hello.ipynb
+\end{outs}
+\end{outbox}
+Your commit ID and the number of lines will be different.
+\board{\file{.gitignore}\file{hello.ipynb}}{\nothing}{\commit{439ab6e}{Add hello notebook}}{\notyet}
+
+\observe{your commit ID. Is your work on GitHub yet? Why?}{2}
+
+\newpage
+\section{Create an empty repository on GitHub}
+
+This step is on the website. There is nothing to install.
+
+\begin{enumerate}
+  \item Sign in at \web{https://github.com}{github.com}. If you have no account, create one and confirm your email.
+  \item Select the \textbf{+} button at the top, then \textbf{New repository}.
+  \item Enter \cmd{my-first-notebook} as the name, and choose Public or Private.
+  \item Leave README, .gitignore and license switched off, so the repository starts empty.
+  \item Select \textbf{Create repository}.
+\end{enumerate}
+\board{\file{.gitignore}\file{hello.ipynb}}{\nothing}{\commit{439ab6e}{Add hello notebook}}{\nothing}
+
+\section{Connect and push}
+
+Link your folder to GitHub, then send the commit. Replace \cmd{USERNAME} with your GitHub username.
+
+\begin{runbox}
+\begin{cmds}
+git remote add origin https://github.com/USERNAME/my-first-notebook.git
+git push -u origin main
+\end{cmds}
+\end{runbox}
+\expect
+\begin{outbox}
+\begin{outs}
+To https://github.com/USERNAME/my-first-notebook.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+\end{outs}
+\end{outbox}
+Git may also print progress lines. The first time, a browser window may ask you to sign in.
+GitHub does not accept your account password in the terminal. If Git asks for a password, paste a personal access token from your GitHub developer settings.
+\board{\file{.gitignore}\file{hello.ipynb}}{\nothing}{\commit{439ab6e}{Add hello notebook}}{\commit{439ab6e}{Add hello notebook}}
+
+Refresh the repository page. GitHub shows your notebook with its code and output.
+
+\observe{the address of your repository.}{1}
+
+\newpage
+\section{Change the notebook and push again}
+
+This is the routine you will repeat every day. In Jupyter, change the cell to \cmd{print("Hello, Asha")}, run it and save. Then:
+
+\begin{runbox}
+\begin{cmds}
+git status --short
+git add hello.ipynb
+git commit -m "Greet by name"
+git push
+\end{cmds}
+\end{runbox}
+\expect
+\begin{outbox}
+\begin{outs}
+ M hello.ipynb
+[main c48a656] Greet by name
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+To https://github.com/USERNAME/my-first-notebook.git
+   439ab6e..c48a656  main -> main
+\end{outs}
+\end{outbox}
+\board{\file{.gitignore}\file{hello.ipynb}}{\nothing}{\commit{c48a656}{Greet by name}\commit{439ab6e}{Add hello notebook}}{\commit{c48a656}{Greet by name}\commit{439ab6e}{Add hello notebook}}
+
+\observe{the four commands of the daily routine, in your own words.}{4}
+
+% ==================== Reference ====================
+\newpage
+\section*{Before you push a notebook}
+\begin{itemize}
+  \item \textbf{Remove passwords, API keys and tokens} from the code and the outputs. If you have already pushed one, cancel it at the service that issued it. A later commit does not remove it from the history.
+  \item \textbf{Check the outputs for private data}, such as names or marks.
+  \item \textbf{Clear large outputs} and save, so the file stays small.
+\end{itemize}
+
+\section*{If something goes wrong}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Message} & \textbf{What to do}\\
+\midrule
+git: command not found & Install Git, then open a new terminal.\\
+Please tell me who you are & Do step 2 again.\\
+nothing to commit & Save the notebook, then run \cmd{git add} again.\\
+remote origin already exists & Run \cmd{git remote set-url origin} followed by the right address.\\
+Repository not found & Check the username and repository name.\\
+rejected (fetch first) & Run \cmd{git pull origin main --rebase}, then push again.\\
+\bottomrule
+\end{tabularx}}
+
+\section*{Check your understanding}
+\begin{enumerate}
+  \item What is the difference between Git and GitHub?\observe{}{2}
+  \item You ran \cmd{git commit}, but your friend cannot see the change on GitHub. What is missing?\observe{}{2}
+  \item Why do we add \cmd{.ipynb\_checkpoints/} to \cmd{.gitignore}?\observe{}{2}
+\end{enumerate}
+
+\vspace{10pt}
+\begin{tabularx}{\linewidth}{@{}XX@{}}
+\textbf{Marks:} & \textbf{Faculty signature and date:}\\[22pt]
+\end{tabularx}
+
+\end{document}

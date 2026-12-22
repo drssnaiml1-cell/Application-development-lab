@@ -51,6 +51,8 @@ Every part has its own address. Add one of these to the end of the page address:
 | --- | --- |
 | `index.html` | The whole app: structure, styles, content and code |
 | `notebooks/Git_to_GitHub_Notebook.ipynb` | Runnable notebook: check Git, write a notebook, commit it and push it, with a picture after each step |
+| `notes/Git_GitHub_Lab_Notebook.pdf` | Seven-page printable lab notebook: nine steps with commands, expected output, pictures and space for answers |
+| `notes/Git_GitHub_Lab_Notebook.tex` | LaTeX source of the lab notebook. Compile it twice with XeLaTeX |
 | `notes/Git_GitHub_Installation_Note.pdf` | Two-page printable note on installing Git and signing in to GitHub |
 | `notes/Git_GitHub_Installation_Note.tex` | LaTeX source of the note. Compile it with XeLaTeX |
 | `README.md` | This guide |

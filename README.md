@@ -28,6 +28,12 @@ cd Application-development-lab
 
 Open `index.html` in your browser.
 
+## Run the notebook
+
+[Open the notebook in Google Colab](https://colab.research.google.com/github/drssnaiml1-cell/Application-development-lab/blob/main/notebooks/Git_to_GitHub_Notebook.ipynb), where Git is already installed. To run it on your own computer, use Jupyter with `matplotlib`.
+
+The practice steps work in a temporary folder and do not need a GitHub account. The last step gives the commands for pushing your own notebook to GitHub.
+
 ## Link to one part
 
 Every part has its own address. Add one of these to the end of the page address:
@@ -44,6 +50,9 @@ Every part has its own address. Add one of these to the end of the page address:
 | File | Purpose |
 | --- | --- |
 | `index.html` | The whole app: structure, styles, content and code |
+| `notebooks/Git_to_GitHub_Notebook.ipynb` | Runnable notebook: check Git, write a notebook, commit it and push it, with a picture after each step |
+| `notes/Git_GitHub_Installation_Note.pdf` | Two-page printable note on installing Git and signing in to GitHub |
+| `notes/Git_GitHub_Installation_Note.tex` | LaTeX source of the note. Compile it with XeLaTeX |
 | `README.md` | This guide |
 
 ## How the code is organised

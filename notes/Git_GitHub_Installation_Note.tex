@@ -1,0 +1,208 @@
+% Compile with XeLaTeX (on Overleaf: Menu, Compiler, XeLaTeX)
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=1.7cm,bottom=1.6cm,left=1.9cm,right=1.9cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{xcolor,tikz,booktabs,array,tabularx,enumitem,titlesec,fancyvrb,fancyhdr}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{navy}{HTML}{14264A}
+\definecolor{gold}{HTML}{D9A728}
+\definecolor{mist}{HTML}{EEF2F8}
+\definecolor{pale}{HTML}{FBF5E2}
+\definecolor{muted}{HTML}{526078}
+
+\hypersetup{pdftitle={Installing Git and GitHub: A Short Command Note}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection.}{0.45em}{}
+\titlespacing*{\section}{0pt}{11pt}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{muted}Application Development Lab}
+\fancyfoot[R]{\small\color{muted}Page \thepage\ of 2}
+
+% Terminal box: \begin{term} ... \end{term}
+\newtcolorbox{termbox}{enhanced,colback=mist,colframe=mist,boxrule=0pt,arc=0pt,
+  borderline west={3pt}{0pt}{gold},left=9pt,right=6pt,top=5pt,bottom=5pt,before skip=5pt,after skip=6pt,
+  before upper={\setlength{\parskip}{0pt}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}}
+\DefineVerbatimEnvironment{cmds}{BVerbatim}{formatcom=\color{navy}}
+\newcommand{\cmd}[1]{\leavevmode{\color{navy}\texttt{#1}}}
+
+\begin{document}
+
+\begin{tcolorbox}[enhanced,colback=navy,colframe=navy,arc=0pt,boxrule=0pt,
+  borderline south={3pt}{0pt}{gold},left=12pt,right=12pt,top=9pt,bottom=11pt]
+  {\color{white}{\huge\bfseries Installing Git and GitHub}\\[5pt]
+  {\large A short command note: install, set up, sign in and make the first push}}
+\end{tcolorbox}
+
+\section{What you are installing}
+
+\textbf{Git} is a program on your computer that saves versions of your work.
+\textbf{GitHub} is a website that stores a copy online, so there is nothing to install for it: you create an account.
+\textbf{GitHub CLI} (\cmd{gh}) is a small optional program that signs you in and creates repositories from the terminal.
+
+\begin{center}
+\begin{tikzpicture}[font=\normalsize,
+  tool/.style={draw=navy,fill=white,line width=.7pt,minimum width=3.1cm,minimum height=1.05cm,align=center},
+  zone/.style={line width=0pt,minimum height=2.5cm},
+  arr/.style={-{Latex[length=3mm]},line width=1.2pt,navy}]
+  \node[zone,fill=mist,minimum width=8.3cm] (pc) at (0,0) {};
+  \node[anchor=north west,font=\bfseries,text=navy] at (pc.north west) {Your computer};
+  \node[tool] (git) at (-2,-.3) {\textbf{Git}\\saves versions};
+  \node[tool,densely dashed] (gh) at (2,-.3) {\textbf{GitHub CLI}\\signs you in};
+  \node[zone,fill=pale,minimum width=4.2cm] (web) at (9.1,0) {};
+  \node[anchor=north west,font=\bfseries,text=navy] at (web.north west) {github.com};
+  \node[tool,draw=gold,line width=1.2pt] (acc) at (9.1,-.3) {\textbf{Your account}\\stores a copy};
+  \draw[arr] ([yshift=5pt]pc.east) -- node[above,font=\small]{push} ([yshift=5pt]web.west);
+  \draw[arr] ([yshift=-7pt]web.west) -- node[below,font=\small]{pull} ([yshift=-7pt]pc.east);
+\end{tikzpicture}
+\end{center}
+
+\section{The path at a glance}
+
+\begin{center}
+\begin{tikzpicture}[
+  st/.style={circle,fill=navy,text=white,font=\bfseries,minimum size=.8cm,inner sep=0pt},
+  lb/.style={align=center,text width=2.7cm,font=\normalsize,anchor=north}]
+  \draw[gold,line width=2pt] (0,0) -- (13.2,0);
+  \foreach \i/\t/\c in {0/Install Git/git --version,1/Set your name/git config,2/Create account/github.com,3/Sign in/gh auth login,4/First push/git push}{
+    \node[st] (s\i) at (3.3*\i,0) {\the\numexpr\i+1\relax};
+    \node[lb] at (3.3*\i,-.5) {\textbf{\t}\\[1pt]\cmd{\c}};
+  }
+\end{tikzpicture}
+\end{center}
+
+\section{Install}
+
+Open a terminal (PowerShell on Windows, Terminal on Mac and Linux) and run the line for your system.
+
+{\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3cm}p{3.6cm}X@{}}
+\toprule
+\leavevmode{\color{navy}System} & \textbf{\color{navy}Program} & \textbf{\color{navy}Command}\\
+\midrule
+Windows & Git & \cmd{winget install --id Git.Git -e --source winget}\\
+ & GitHub CLI (optional) & \cmd{winget install --id GitHub.cli}\\
+\midrule
+Mac & Both & \cmd{brew install git gh}\\
+\midrule
+Ubuntu, Debian & Both & \cmd{sudo apt update}\\
+ & & \cmd{sudo apt install git gh}\\
+\midrule
+Fedora & Both & \cmd{sudo dnf install git gh}\\
+\bottomrule
+\end{tabularx}}
+
+The Mac commands need Homebrew, from \href{https://brew.sh}{\color{navy}\underline{brew.sh}}.
+On Windows you can also download the installer from \href{https://git-scm.com}{\color{navy}\underline{git-scm.com}} and keep the default choices.
+If Ubuntu cannot find \cmd{gh}, install \cmd{git} alone and follow \href{https://cli.github.com}{\color{navy}\underline{cli.github.com}}.
+
+\textbf{Close the terminal, open a new one, and check.} On Windows, use Git Bash from now on.
+\begin{termbox}
+\begin{cmds}
+git --version
+gh --version
+\end{cmds}
+\end{termbox}
+Each command should print a version number.
+
+
+\section{Set up Git (once on each computer)}
+
+Git writes this name and email into every commit. Use the email of your GitHub account.
+\begin{termbox}
+\begin{cmds}
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+\end{cmds}
+\end{termbox}
+
+\section{Create your GitHub account and sign in}
+
+Sign up at \href{https://github.com/signup}{\color{navy}\underline{github.com/signup}} and confirm your email. Then connect your computer:
+\begin{termbox}
+\begin{cmds}
+gh auth login
+gh auth status
+\end{cmds}
+\end{termbox}
+Choose GitHub.com, then HTTPS, then sign in with a web browser. If the menu does not work in Git Bash, run this step in PowerShell. Without GitHub CLI, Git for Windows opens a browser sign-in at your first push.
+GitHub does not accept your account password in the terminal.
+
+\section{Your first push}
+
+\begin{center}
+\begin{tikzpicture}[
+  pl/.style={fill=mist,minimum width=3.35cm,minimum height=1.55cm,align=center,font=\normalsize},
+  arr/.style={-{Latex[length=3mm]},line width=1.3pt,navy},
+  clab/.style={above,font=\ttfamily\small,text=navy}]
+  \node[pl] (a) at (0,0) {\textbf{Your folder}\\files you edit};
+  \node[pl] (b) at (4.55,0) {\textbf{Staging area}\\chosen changes};
+  \node[pl] (c) at (9.1,0) {\textbf{Local repository}\\your commits};
+  \node[pl,fill=pale] (d) at (13.65,0) {\textbf{GitHub}\\online copy};
+  \foreach \n in {a,b,c}{\draw[navy,line width=2.5pt] (\n.north west) -- (\n.north east);}
+  \draw[gold,line width=2.5pt] (d.north west) -- (d.north east);
+  \draw[arr] (a.north) to[out=50,in=130] node[clab]{git add} (b.north);
+  \draw[arr] (b.north) to[out=50,in=130] node[clab]{git commit} (c.north);
+  \draw[arr] (c.north) to[out=50,in=130] node[clab]{git push} (d.north);
+  \draw[arr,gold!85!black] (d.south) to[out=195,in=-15] node[below,font=\ttfamily\small,text=navy]{git pull} (a.south);
+\end{tikzpicture}
+\end{center}
+
+\begin{termbox}
+\begin{cmds}
+mkdir my-first-repo
+cd my-first-repo
+git init
+echo "# my-first-repo" > README.md
+git add .
+git commit -m "Add README"
+gh repo create my-first-repo --public --source=. --push
+\end{cmds}
+\end{termbox}
+The last line creates the repository on GitHub, links it and pushes. Use \cmd{--private} to keep it hidden.
+
+\textbf{Without GitHub CLI,} create an empty repository on the website, then run these in place of the last line:
+\begin{termbox}
+\begin{cmds}
+git remote add origin https://github.com/USERNAME/my-first-repo.git
+git push -u origin main
+\end{cmds}
+\end{termbox}
+
+\section{Everyday commands and quick fixes}
+
+\begin{minipage}[t]{.44\linewidth}\vspace{0pt}
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}l@{\hspace{10pt}}l@{}}
+\toprule
+\cmd{git status} & See what changed\\
+\cmd{git pull} & Get new work\\
+\cmd{git add .} & Stage all changes\\
+\cmd{git commit -m "..."} & Save a version\\
+\cmd{git push} & Send it to GitHub\\
+\cmd{git clone URL} & Copy a repository\\
+\bottomrule
+\end{tabular}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.53\linewidth}\vspace{0pt}
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.15cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Message} & \textbf{Fix}\\
+\midrule
+git: command not found & Install, reopen terminal\\
+Please tell me who you are & Repeat section 4\\
+Repository not found & Check the address\\
+rejected (fetch first) & \cmd{git pull}, then push\\
+\bottomrule
+\end{tabularx}}
+\end{minipage}
+
+\end{document}
